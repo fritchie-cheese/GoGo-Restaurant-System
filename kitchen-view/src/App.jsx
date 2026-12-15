@@ -153,7 +153,7 @@ export default function App() {
     <main className="app">
       <header className="top-header">
         <div className="brand">
-          <img src="/logo.jpg" alt="GoGo Logo" className="brand-logo" />
+          <img src="/logo.png" alt="GoGo Logo" className="brand-logo" />
 
           <div className="brand-text">
             <h1>GoGo</h1>
