@@ -1,322 +1,764 @@
+import { useState } from 'react'
+import logo from './assets/logo 1.png'
 
-import { useState } from "react";
-import "./App.css";
-import Menu from "./Menu.jsx";
-const initialOrders = [
-  {
-    id: "ORD-001",
-    customer: "Customer 1",
-    items: [
-      { name: "Chicken and Rice (1pc) + Coke", quantity: 2, price: 130 },
-      { name: "Regular Fries", quantity: 1, price: 50 },
-    ],
-    status: "Pending Payment",
-  },
-  {
-    id: "ORD-002",
-    customer: "Customer 2",
-    items: [
-      { name: "Double Cheeseburger + Sprite (Medium)", quantity: 1, price: 210 },
-      { name: "Chocolate Sundae", quantity: 1, price: 50 },
-    ],
-    status: "Pending Payment",
-  },
-  {
-    id: "ORD-003",
-    customer: "Customer 3",
-    items: [
-      { name: "Carbonara + Iced Tea", quantity: 2, price: 99 },
-    ],
-    status: "Paid",
-  },
-];
+import chickenRice1Drink from './assets/Chicken and rice with drinks.png'
+import chickenRice2Drink from './assets/2 Chicken and rice with drinks.png'
 
-function getTotal(order) {
-  return order.items.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+import nuggetsRice from './assets/4 Piece nuggets with rice (1).png'
+import nuggetsRiceDrink from './assets/4 nuggets and rice with drinks.png'
+
+import wings6 from './assets/6 piece wings.png'
+import wings9 from './assets/9 piece wings.png'
+import wings12 from './assets/12 piece wings.png'
+
+import burgerSteakDrink from './assets/Burger steak with drink.png'
+import burgerSteakRice from './assets/Burger steak with rice .png'
+
+import carbonaraDrink from './assets/Carbonara with drinks.png'
+import carbonara from './assets/Carbonara.png'
+
+import chickenBurgerDrink from './assets/Chicken burger with drinks.png'
+import chickenBurger from './assets/Chicken burger.png'
+
+import chickenFilletDrink from './assets/Chicken fillet with drink.png'
+import chickenFilletRice from './assets/Chicken fillet with rice.png'
+
+import chickenRice1 from './assets/Chicken with rice _ 1 piece.png'
+import chickenRice2 from './assets/Chicken with rice _2 piece.png'
+
+import chocolateSundae from './assets/Chocolate sundae.png'
+import cokeZero from './assets/Coke zero.png'
+import coke from './assets/Coke.png'
+
+import doubleCheeseburger from './assets/Double cheese burger.png'
+import doubleCheeseburgerDrink from './assets/Double cheeseburger with drinks.png'
+
+import friesDrink from './assets/Fries and drinks (regular & large).png'
+import iceCreamFloat from './assets/ice cream float.png'
+import icedTea from './assets/Iced tea.png'
+import lemonade from './assets/Lemonade.png'
+
+import mangoSundae from './assets/Mango sundae.png'
+import pepsi from './assets/Pepsi.png'
+import pineappleJuice from './assets/Pineapple juice.png'
+import plainSundae from './assets/Plain sundae.png'
+
+import regularLargeFries from './assets/Regular fries & large fries.png'
+import rootBeer from './assets/Root beer.png'
+import royal from './assets/Royal.png'
+
+import spaghettiChickenDrink from './assets/Spaghetti and chicken with drinks.png'
+import spaghettiChicken from './assets/Spaghetti with chicken.png'
+import sprite from './assets/Sprite.png'
+
+import sweetSpaghettiDrink from './assets/Sweet  spaghetti with drinks.png'
+import sweetSpaghetti from './assets/Sweet style spaghetti.png'
+
+import strawberrySundae from './assets/Strawbery sundae.png'
+import waffleIceCream from './assets/Waffle ice cream.png'
+import water from './assets/Water.png'
+import './App.css'
+
+const categories = [
+  'All',
+  'Rice Meals',
+  'Pasta & Noodles',
+  'Wings',
+  'Fries and Burgers',
+  'Dessert',
+  'Solo Drinks - Carbonated',
+  'Solo Drinks - Non-Carbonated',
+]
+
+const menu = [
+  // RICE MEALS
+  { id: 1, name: 'Chicken and Rice (1 piece, Ala Carte)', category: 'Menu Rice Meals', price: 110 },
+  { id: 2, name: 'Chicken and Rice (1 piece, With Drink)', category: 'Menu Rice Meals', price: 130 },
+  { id: 3, name: 'Chicken and Rice (2 pieces, Ala Carte)', category: 'Menu Rice Meals', price: 140 },
+  { id: 4, name: 'Chicken and Rice (2 pieces, With Drink)', category: 'Menu Rice Meals', price: 170 },
+  { id: 5, name: 'Burger Steak and Rice (Ala Carte)', category: 'Menu Rice Meals', price: 99 },
+  { id: 6, name: 'Burger Steak and Rice (With Drink)', category: 'Menu Rice Meals', price: 110 },
+  { id: 7, name: 'Chicken Fillet and Rice (Ala Carte)', category: 'Menu Rice Meals', price: 99 },
+  { id: 8, name: 'Chicken Fillet and Rice (With Drink)', category: 'Menu Rice Meals', price: 110 },
+  { id: 9, name: '4pcs Nuggets and Rice (Ala Carte)', category: 'Menu Rice Meals', price: 99 },
+  { id: 10, name: '4pcs Nuggets and Rice (With Drink)', category: 'Menu Rice Meals', price: 110 },
+
+  // PASTA AND NOODLES
+  { id: 11, name: 'Sweet-Style Spaghetti (Ala Carte)', category: 'Pasta & Noodles', price: 79 },
+  { id: 12, name: 'Sweet-Style Spaghetti (With Drink)', category: 'Pasta & Noodles', price: 99 },
+  { id: 13, name: 'Spaghetti with 1pc Chicken (Ala Carte)', category: 'Pasta & Noodles', price: 120 },
+  { id: 14, name: 'Spaghetti with 1pc Chicken (With Drink)', category: 'Pasta & Noodles', price: 149 },
+  { id: 15, name: 'Carbonara (Ala Carte)', category: 'Pasta & Noodles', price: 79 },
+  { id: 16, name: 'Carbonara (With Drink)', category: 'Pasta & Noodles', price: 99 },
+
+  // WINGS
+  { id: 17, name: 'Wings (6pcs)', category: 'Wings', price: 150, hasFlavor: true },
+  { id: 18, name: 'Wings (9pcs)', category: 'Wings', price: 210, hasFlavor: true },
+  { id: 19, name: 'Wings (12pcs)', category: 'Wings', price: 260, hasFlavor: true },
+
+  // FRIES AND BURGERS
+  { id: 20, name: 'Regular Fries (Ala Carte)', category: 'Fries and Burgers', price: 50 },
+  { id: 21, name: 'Regular Fries (With Drink)', category: 'Fries and Burgers', price: 70 },
+  { id: 22, name: 'Large Fries (Ala Carte)', category: 'Fries and Burgers', price: 80 },
+  { id: 23, name: 'Large Fries (With Drink)', category: 'Fries and Burgers', price: 105 },
+  { id: 24, name: 'Double Cheeseburger (Ala Carte)', category: 'Fries and Burgers', price: 160 },
+  { id: 25, name: 'Double Cheeseburger (With Drink)', category: 'Fries and Burgers', price: 190 },
+  { id: 26, name: 'Chicken Burger (Ala Carte)', category: 'Fries and Burgers', price: 100 },
+  { id: 27, name: 'Chicken Burger (With Drink)', category: 'Fries and Burgers', price: 130 },
+
+  // DESSERT
+  { id: 28, name: 'Sundae (12oz)', category: 'Dessert', price: 40 },
+  { id: 29, name: 'Chocolate Sundae', category: 'Dessert', price: 50 },
+  { id: 30, name: 'Strawberry Sundae', category: 'Dessert', price: 50 },
+  { id: 31, name: 'Mango Sundae', category: 'Dessert', price: 50 },
+  { id: 32, name: 'Ice Cream Float (12oz)', category: 'Dessert', price: 70 },
+  { id: 33, name: 'Waffle Ice Cream', category: 'Dessert', price: 150 },
+
+  // SOLO CARBONATED DRINKS
+...['Coke', 'Coke Zero', 'Sprite', 'Royal', 'Root Beer', 'Pepsi'].map((drink, index) => ({
+  id: 49 + index,
+  name: drink,
+  category: 'Solo Drinks - Carbonated',
+  price: 30,
+  drinkType: 'carbonated',
+  hasSizeSelection: true,
+})),
+
+// SOLO NON-CARBONATED DRINKS
+...['Iced Tea', 'Pineapple Juice', 'Lemonade'].map((drink, index) => ({
+  id: 55 + index,
+  name: drink,
+  category: 'Solo Drinks - Non-Carbonated',
+  price: 25,
+  drinkType: 'non-carbonated',
+  hasSizeSelection: true,
+})),
+
+{ 
+  id: 58,
+  name: 'Water',
+  category: 'Solo Drinks - Non-Carbonated',
+  price: null,
+},
+]
+
+
+const getFoodImage = (item) => {
+  // RICE MEALS
+  if (item.id === 1) return chickenRice1
+  if (item.id === 2) return chickenRice1Drink
+  if (item.id === 3) return chickenRice2
+  if (item.id === 4) return chickenRice2Drink
+  if (item.id === 5) return burgerSteakRice
+  if (item.id === 6) return burgerSteakDrink
+  if (item.id === 7) return chickenFilletRice
+  if (item.id === 8) return chickenFilletDrink
+  if (item.id === 9) return nuggetsRice
+  if (item.id === 10) return nuggetsRiceDrink
+
+  // PASTA AND NOODLES
+  if (item.id === 11) return sweetSpaghetti
+  if (item.id === 12) return sweetSpaghettiDrink
+  if (item.id === 13) return spaghettiChicken
+  if (item.id === 14) return spaghettiChickenDrink
+  if (item.id === 15) return carbonara
+  if (item.id === 16) return carbonaraDrink
+
+  // WINGS
+  if (item.id === 17) return wings6
+  if (item.id === 18) return wings9
+  if (item.id === 19) return wings12
+
+  // FRIES AND BURGERS
+  if (item.id === 20 || item.id === 22) return regularLargeFries
+  if (item.id === 21 || item.id === 23) return friesDrink
+  if (item.id === 24) return doubleCheeseburger
+  if (item.id === 25) return doubleCheeseburgerDrink
+  if (item.id === 26) return chickenBurger
+  if (item.id === 27) return chickenBurgerDrink
+
+  // DESSERTS
+  if (item.id === 28) return plainSundae
+  if (item.id === 29) return chocolateSundae
+  if (item.id === 30) return strawberrySundae
+  if (item.id === 31) return mangoSundae
+  if (item.id === 32) return iceCreamFloat
+  if (item.id === 33) return waffleIceCream
+
+  // CARBONATED DRINKS
+  if (item.id === 49) return coke
+  if (item.id === 50) return cokeZero
+  if (item.id === 51) return sprite
+  if (item.id === 52) return royal
+  if (item.id === 53) return rootBeer
+  if (item.id === 54) return pepsi
+
+  // NON-CARBONATED DRINKS
+  if (item.id === 55) return icedTea
+  if (item.id === 56) return pineappleJuice
+  if (item.id === 57) return lemonade
+  if (item.id === 58) return water
+
+  return null
 }
+
+const wingFlavors = [
+  'BBQ',
+  'Buffalo',
+  'Garlic Parmesan',
+  'Honey Garlic',
+  'Teriyaki',
+]
 
 function App() {
-  const [orders, setOrders] = useState(initialOrders);
-  const [selectedId, setSelectedId] = useState("ORD-001");
-  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState('All')
+  const [cart, setCart] = useState([])
+  const [showCheckout, setShowCheckout] = useState(false)
+  const [customerName, setCustomerName] = useState('')
+  const [orderConfirmed, setOrderConfirmed] = useState(false)
+  const [showFlavorModal, setShowFlavorModal] = useState(false)
+const [selectedFlavor, setSelectedFlavor] = useState('')
+const [pendingFlavorItem, setPendingFlavorItem] = useState(null)
 
-  const selectedOrder = orders.find(
-    (order) => order.id === selectedId
-  );
+const [showDrinkModal, setShowDrinkModal] = useState(false)
+const [selectedDrink, setSelectedDrink] = useState('')
+const [selectedDrinkSize, setSelectedDrinkSize] = useState('')
+const carbonatedDrinks = [
+  'Coke',
+  'Coke Zero',
+  'Sprite',
+  'Royal',
+  'Root Beer',
+  'Pepsi',
+]
 
-  const filteredOrders = orders.filter((order) =>
-    order.id.toLowerCase().includes(search.toLowerCase())
-  );
+const nonCarbonatedDrinks = [
+  'Iced Tea',
+  'Pineapple Juice',
+  'Lemonade',
+]
 
-  const pendingCount = orders.filter(
-    (order) => order.status === "Pending Payment"
-  ).length;
+  const filteredMenu =
+    activeCategory === 'All'
+      ? menu
+      : menu.filter((item) => item.category === activeCategory)
 
-  const paidCount = orders.filter(
-    (order) => order.status === "Paid"
-  ).length;
-
-  function markAsPaid() {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.id === selectedId
-          ? { ...order, status: "Paid" }
-          : order
-      )
-    );
+ const addToCart = (item) => {
+  if (item.hasFlavor) {
+    setPendingFlavorItem(item)
+    setSelectedFlavor('')
+    setShowFlavorModal(true)
+    return
   }
 
-  function completeOrder() {
-    setOrders((currentOrders) =>
-      currentOrders.map((order) =>
-        order.id === selectedId
-          ? { ...order, status: "Completed" }
-          : order
-      )
-    );
+  if (
+  item.hasSizeSelection ||
+  item.name.includes('With Drink')
+) {
+    setPendingFlavorItem(item)
+    setSelectedDrink('')
+    setSelectedDrinkSize('')
+    setShowDrinkModal(true)
+    return
   }
 
-  return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">R</div>
-          <div>
-            <h2>GoGo</h2>
-            <p>Restaurant System</p>
-          </div>
-        </div>
+  setCart((currentCart) => {
+    const existing = currentCart.find(
+      (cartItem) => cartItem.id === item.id
+    )
 
-        <p className="nav-label">WORKSPACE</p>
+    if (existing) {
+      return currentCart.map((cartItem) =>
+        cartItem.id === item.id
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      )
+    }
 
-        <div className="nav-item active">
-          <span>▦</span> Cashier Dashboard
-        </div>
-        <div className="nav-item">
-          <span>▤</span> Orders
-        </div>
-        <div className="nav-item">
-          <span>◷</span> Transactions
-        </div>
-
-        <div className="sidebar-bottom">
-          <div className="user-avatar">C</div>
-          <div>
-            <strong>Cashier</strong>
-            <p>POS Operator</p>
-          </div>
-          <span className="online-dot"></span>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="topbar">
-          <div>
-            <p className="breadcrumb">Workspace / Cashier</p>
-            <h1>Cashier Dashboard</h1>
-          </div>
-          <div className="cashier-badge">
-            <span className="online-dot"></span>
-            Cashier Station 01
-          </div>
-        </header>
-
-        <section className="welcome">
-          <div>
-            <p className="eyebrow">RESTAURANT MANAGEMENT</p>
-            <h2>Welcome to the Cashier POS</h2>
-            <p>
-              Review customer orders, process payments, and manage
-              order transactions in one place.
-            </p>
-          </div>
-          <div className="welcome-icon">▣</div>
-        </section>
-
-        <section className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>Total Orders</span>
-              <span className="stat-icon purple">▤</span>
-            </div>
-            <h2>{orders.length}</h2>
-            <p>All registered orders</p>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>Pending Payments</span>
-              <span className="stat-icon orange">◷</span>
-            </div>
-            <h2>{pendingCount}</h2>
-            <p>Awaiting payment</p>
-          </div>
-
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>Paid Orders</span>
-              <span className="stat-icon green">✓</span>
-            </div>
-            <h2>{paidCount}</h2>
-            <p>Payments recorded</p>
-          </div>
-        </section>
-
-        <section className="orders-section">
-          <div className="section-heading">
-            <div>
-              <h2>Customer Orders</h2>
-              <p>Select an order to view its details.</p>
-            </div>
-
-            <input
-              className="search-input"
-              type="text"
-              placeholder="Search order ID..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-
-          <div className="content-grid">
-            <div className="orders-panel">
-              <div className="panel-title">
-                <h3>Order List</h3>
-                <span>{filteredOrders.length} orders</span>
-              </div>
-
-              {filteredOrders.length === 0 ? (
-                <p className="empty-message">No matching orders found.</p>
-              ) : (
-                filteredOrders.map((order) => (
-                  <button
-                    key={order.id}
-                    className={`order-row ₱{
-                      selectedId === order.id ? "selected" : ""
-                    }`}
-                    onClick={() => setSelectedId(order.id)}
-                  >
-                    <div className="order-symbol">▤</div>
-                    <div className="order-info">
-                      <strong>{order.id}</strong>
-                      <p>{order.customer}</p>
-                      <span
-                        className={`status ₱{
-                          order.status === "Paid"
-                            ? "status-paid"
-                            : order.status === "Completed"
-                            ? "status-completed"
-                            : "status-pending"
-                        }`}
-                      >
-                        {order.status}
-                      </span>
-                    </div>
-                    <div className="order-price">
-                      ₱{getTotal(order).toFixed(2)}
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
-
-            <div className="details-panel">
-              {selectedOrder ? (
-                <>
-                  <div className="panel-title details-title">
-                    <div>
-                      <p className="eyebrow">ORDER DETAILS</p>
-                      <h3>{selectedOrder.id}</h3>
-                    </div>
-                    <span
-                      className={`status ₱{
-                        selectedOrder.status === "Paid"
-                          ? "status-paid"
-                          : selectedOrder.status === "Completed"
-                          ? "status-completed"
-                          : "status-pending"
-                      }`}
-                    >
-                      {selectedOrder.status}
-                    </span>
-                  </div>
-
-                  <p className="customer-name">
-                    Customer: {selectedOrder.customer}
-                  </p>
-
-                  <div className="items-heading">
-                    <span>Item</span>
-                    <span>Qty</span>
-                    <span>Subtotal</span>
-                  </div>
-
-                  {selectedOrder.items.map((item, index) => (
-                    <div className="item-row" key={index}>
-                      <div>
-                        <strong>{item.name}</strong>
-                        <p>₱{item.price.toFixed(2)} each</p>
-                      </div>
-                      <span>{item.quantity}</span>
-                      <strong>
-                        ₱{(item.price * item.quantity).toFixed(2)}
-                      </strong>
-                    </div>
-                  ))}
-
-                  <div className="total-row">
-                    <span>Total Amount</span>
-                    <strong>₱{getTotal(selectedOrder).toFixed(2)}</strong>
-                  </div>
-
-                  <div className="payment-note">
-                    <span>ⓘ</span>
-                    <p>
-                      Demo mode: payment status changes locally and
-                      is not connected to a real payment system.
-                    </p>
-                  </div>
-
-                  <div className="action-buttons">
-                    <button
-                      className="pay-button"
-                      onClick={markAsPaid}
-                      disabled={selectedOrder.status !== "Pending Payment"}
-                    >
-                      ✓ Mark as Paid
-                    </button>
-
-                    <button
-                      className="complete-button"
-                      onClick={completeOrder}
-                      disabled={selectedOrder.status !== "Paid"}
-                    >
-                      Complete Order
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="empty-details">
-                  <span>▤</span>
-                  <h3>Select an order</h3>
-                  <p>Choose an order from the list to see its details.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <Menu />
-
-        <footer>
-          Restaurant Cashier POS · Student Project Prototype
-        </footer>
-      </main>
-    </div>
-  );
+    return [...currentCart, { ...item, quantity: 1 }]
+  })
 }
 
-export default App;
+const confirmDrink = () => {
+  if (!pendingFlavorItem || !selectedDrinkSize) return
+
+  const isMeal = pendingFlavorItem.category !== 'Solo Drinks - Carbonated' &&
+    pendingFlavorItem.category !== 'Solo Drinks - Non-Carbonated'
+
+  if (isMeal && !selectedDrink) return
+
+  const sizePrices = {
+    '12oz': 0,
+    'Medium (16oz)': 10,
+    'Large (22oz)': 15,
+  }
+
+  const soloPrices = {
+    carbonated: {
+      '12oz': 30,
+      'Medium (16oz)': 40,
+      'Large (22oz)': 45,
+    },
+    'non-carbonated': {
+      '12oz': 25,
+      'Medium (16oz)': 35,
+    },
+  }
+
+  const isSolo = !isMeal
+  const drinkName = isSolo ? pendingFlavorItem.name : selectedDrink
+  const drinkType = pendingFlavorItem.drinkType ||
+    (['Coke', 'Coke Zero', 'Sprite', 'Royal', 'Root Beer', 'Pepsi'].includes(drinkName)
+      ? 'carbonated'
+      : 'non-carbonated')
+
+  const addedPrice = isSolo
+    ? soloPrices[drinkType][selectedDrinkSize]
+    : sizePrices[selectedDrinkSize]
+
+  const selectedItem = {
+    ...pendingFlavorItem,
+    id: `${pendingFlavorItem.id}-${drinkName}-${selectedDrinkSize}`,
+    name: isSolo
+      ? `${drinkName} (${selectedDrinkSize})`
+      : `${pendingFlavorItem.name} - ${drinkName} (${selectedDrinkSize})`,
+    price: isSolo
+      ? addedPrice
+      : pendingFlavorItem.price + addedPrice,
+  }
+
+  setCart((currentCart) => {
+    const existing = currentCart.find(
+      (cartItem) => cartItem.id === selectedItem.id
+    )
+
+    if (existing) {
+      return currentCart.map((cartItem) =>
+        cartItem.id === selectedItem.id
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      )
+    }
+
+    return [...currentCart, { ...selectedItem, quantity: 1 }]
+  })
+
+  setShowDrinkModal(false)
+  setSelectedDrink('')
+  setSelectedDrinkSize('')
+  setPendingFlavorItem(null)
+}
+
+const confirmFlavor = () => {
+  if (!selectedFlavor || !pendingFlavorItem) return
+
+  const selectedItem = {
+    ...pendingFlavorItem,
+    name: `${pendingFlavorItem.name} - ${selectedFlavor}`,
+    id: `${pendingFlavorItem.id}-${selectedFlavor}`
+  }
+
+  setCart((currentCart) => {
+    const existing = currentCart.find(
+      (cartItem) => cartItem.id === selectedItem.id
+    )
+
+    if (existing) {
+      return currentCart.map((cartItem) =>
+        cartItem.id === selectedItem.id
+          ? { ...cartItem, quantity: cartItem.quantity + 1 }
+          : cartItem
+      )
+    }
+
+    return [...currentCart, { ...selectedItem, quantity: 1 }]
+  })
+
+  setShowFlavorModal(false)
+  setSelectedFlavor('')
+  setPendingFlavorItem(null)
+}
+
+  const changeQuantity = (id, amount) => {
+    setCart((currentCart) =>
+      currentCart
+        .map((item) =>
+          item.id === id
+            ? { ...item, quantity: item.quantity + amount }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    )
+  }
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0)
+
+  const totalPrice = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  )
+
+  return (
+    <div className="kiosk">
+      <header className="kiosk-header">
+        <div className="brand">
+  <img src={logo} alt="GoGo Logo" className="brand-logo" />
+  <p>Good mood, Good plate.</p>
+</div>
+        <div className="header-label">RESTAURANT KIOSK</div>
+      </header>
+
+      <main className="kiosk-content">
+  {!showCheckout && (
+    <>
+        <section className="menu-section">
+          <div className="welcome">
+            <h2>What would you like to eat?</h2>
+            <p>Choose your favorites and add them to your order.</p>
+          </div>
+
+          <nav className="categories">
+            {categories.map((category) => (
+              <button
+                key={category}
+                className={activeCategory === category ? 'active' : ''}
+                onClick={() => setActiveCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </nav>
+
+          <div className="menu-grid">
+            {filteredMenu.map((item) => (
+              <article className="menu-card" key={item.id}>
+                <div className="food-placeholder">
+  {getFoodImage(item) ? (
+    <img src={getFoodImage(item)} alt={item.name} />
+  ) : (
+    '🍽️'
+  )}
+</div>
+                <div className="menu-card-info">
+                  <h3>{item.name}</h3>
+                  <p>
+                    {item.price === null
+                      ? 'Price not set'
+                      : `₱${item.price.toFixed(2)}`}
+                  </p>
+                  {item.hasFlavor && <small>Choose your flavor when adding.</small>}
+                  <button
+                    onClick={() => addToCart(item)}
+                    disabled={item.price === null}
+                  >
+                    + Add to Order
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <aside className="cart-section">
+          <h2>Your Order</h2>
+          <p className="cart-count">{totalItems} item(s)</p>
+
+          {cart.length === 0 ? (
+            <div className="empty-cart">
+              <span>🛒</span>
+              <p>Your cart is empty.</p>
+              <small>Add something delicious!</small>
+            </div>
+          ) : (
+            <div className="cart-items">
+              {cart.map((item) => (
+                <div className="cart-item" key={item.id}>
+                  <div>
+                    <h4>{item.name}</h4>
+                    <p>₱{(item.price * item.quantity).toFixed(2)}</p>
+                  </div>
+
+                  <div className="quantity-controls">
+                    <button onClick={() => changeQuantity(item.id, -1)}>
+                      −
+                    </button>
+                    <span>{item.quantity}</span>
+                    <button onClick={() => changeQuantity(item.id, 1)}>
+                      +
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="cart-total">
+            <span>Total</span>
+            <strong>₱{totalPrice.toFixed(2)}</strong>
+          </div>
+
+          <button
+  className="checkout-button"
+  disabled={cart.length === 0}
+  onClick={() => setShowCheckout(true)}
+>
+  Proceed to Checkout
+</button>
+                      </aside>
+    </>
+  )}
+
+  {showCheckout && (
+          <section className="checkout-section">
+            <h2>Checkout</h2>
+            <p>Please review your order before confirming.</p>
+
+            <div className="checkout-customer">
+              <label htmlFor="customerName">Customer Name</label>
+              <input
+                id="customerName"
+                type="text"
+                placeholder="Enter your name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
+              />
+            </div>
+
+            <div className="checkout-summary">
+              <h3>Order Summary</h3>
+
+              {cart.map((item) => (
+                <div className="checkout-item" key={item.id}>
+                  <span>{item.name} × {item.quantity}</span>
+                  <strong>₱{(item.price * item.quantity).toFixed(2)}</strong>
+                </div>
+              ))}
+
+              <div className="checkout-total">
+                <strong>Total</strong>
+                <strong>₱{totalPrice.toFixed(2)}</strong>
+              </div>
+            </div>
+
+            <div className="checkout-actions">
+              <button
+                className="back-button"
+                onClick={() => setShowCheckout(false)}
+              >
+                Back to Menu
+              </button>
+
+              <button
+                className="checkout-button"
+                disabled={!customerName.trim()}
+                onClick={() => setOrderConfirmed(true)}
+              >
+                Confirm Order
+              </button>
+            </div>
+                    </section>
+        )}
+
+
+{orderConfirmed && (
+  <div className="confirmation-overlay">
+    <section className="confirmation-section">
+      <div className="confirmation-icon">✓</div>
+
+      <h2>Thank You, {customerName}!</h2>
+
+      <p>Your order has been received.</p>
+      <p>Please proceed to the cashier for payment.</p>
+
+      <h3>Order Total: ₱{totalPrice.toFixed(2)}</h3>
+
+      <button
+        className="checkout-button"
+        onClick={() => {
+          setOrderConfirmed(false)
+          setShowCheckout(false)
+          setCustomerName('')
+          setCart([])
+        }}
+      >
+        Done
+      </button>
+    </section>
+  </div>
+)}
+
+{showFlavorModal && (
+  <div className="flavor-overlay">
+    <div className="flavor-modal">
+      <h2>Choose Your Flavor</h2>
+      <p>Select one flavor for your wings.</p>
+
+      <div className="flavor-options">
+        {wingFlavors.map((flavor) => (
+          <label
+            key={flavor}
+            className={`flavor-option ${
+              selectedFlavor === flavor ? 'selected' : ''
+            }`}
+          >
+            <input
+              type="radio"
+              name="wingFlavor"
+              value={flavor}
+              checked={selectedFlavor === flavor}
+              onChange={() => setSelectedFlavor(flavor)}
+            />
+            <span>{flavor}</span>
+          </label>
+        ))}
+      </div>
+
+      <div className="flavor-actions">
+        <button
+          className="flavor-cancel"
+          onClick={() => {
+            setShowFlavorModal(false)
+            setSelectedFlavor('')
+            setPendingFlavorItem(null)
+          }}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="flavor-confirm"
+          disabled={!selectedFlavor}
+          onClick={confirmFlavor}
+        >
+          Add to Order
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+{showDrinkModal && (
+  <div className="flavor-overlay">
+    <div className="flavor-modal">
+      <h2>
+        {pendingFlavorItem?.name.includes('With Drink')
+          ? 'Choose Your Drink'
+          : 'Choose Drink Size'}
+      </h2>
+
+      {/* MEAL DRINK SELECTION */}
+      {pendingFlavorItem?.name.includes('With Drink') && (
+        <>
+          <p>Select your preferred drink.</p>
+
+          <div className="flavor-options">
+            <h3>Carbonated Drinks</h3>
+
+            {carbonatedDrinks.map((drink) => (
+              <label key={drink} className="flavor-option">
+                <input
+                  type="radio"
+                  name="selectedDrink"
+                  value={drink}
+                  checked={selectedDrink === drink}
+                  onChange={() => {
+                    setSelectedDrink(drink)
+                    setSelectedDrinkSize('')
+                  }}
+                />
+                <span>{drink}</span>
+              </label>
+            ))}
+
+            <h3>Non-Carbonated Drinks</h3>
+
+            {nonCarbonatedDrinks.map((drink) => (
+              <label key={drink} className="flavor-option">
+                <input
+                  type="radio"
+                  name="selectedDrink"
+                  value={drink}
+                  checked={selectedDrink === drink}
+                  onChange={() => {
+                    setSelectedDrink(drink)
+                    setSelectedDrinkSize('')
+                  }}
+                />
+                <span>{drink}</span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* DRINK SIZE SELECTION */}
+      {(
+        !pendingFlavorItem?.name.includes('With Drink') ||
+        selectedDrink
+      ) && (
+        <>
+          <p>Select your drink size.</p>
+
+          <div className="flavor-options">
+            {(
+              pendingFlavorItem?.name.includes('With Drink')
+                ? carbonatedDrinks.includes(selectedDrink)
+                  ? ['12oz', 'Medium (16oz)', 'Large (22oz)']
+                  : ['12oz', 'Medium (16oz)']
+                : pendingFlavorItem?.drinkType === 'carbonated'
+                  ? ['12oz', 'Medium (16oz)', 'Large (22oz)']
+                  : ['12oz', 'Medium (16oz)']
+            ).map((size) => (
+              <label key={size} className="flavor-option">
+                <input
+                  type="radio"
+                  name="drinkSize"
+                  value={size}
+                  checked={selectedDrinkSize === size}
+                  onChange={() => setSelectedDrinkSize(size)}
+                />
+                <span>{size}</span>
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* POPUP BUTTONS */}
+      <div className="flavor-actions">
+        <button
+          className="flavor-cancel"
+          onClick={() => {
+            setShowDrinkModal(false)
+            setSelectedDrink('')
+            setSelectedDrinkSize('')
+            setPendingFlavorItem(null)
+          }}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="flavor-confirm"
+          disabled={
+            !selectedDrinkSize ||
+            (
+              pendingFlavorItem?.name.includes('With Drink') &&
+              !selectedDrink
+            )
+          }
+          onClick={confirmDrink}
+        >
+          Add to Order
+        </button>
+      </div>
+  </div>
+  </div>
+)}
+
+      </main>
+    </div>
+  )
+}
+
+export default App
