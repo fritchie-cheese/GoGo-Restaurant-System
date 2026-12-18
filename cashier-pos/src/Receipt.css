@@ -1,0 +1,81 @@
+.receipt-wrap {
+  margin: 0 17px 17px;
+}
+
+.receipt-toggle {
+  width: 100%;
+  padding: 11px;
+  background: #F4C542;
+  color: #3E2723;
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.receipt-print {
+  background: #fff;
+  color: #3E2723;
+  border: 2px dashed #F28C28;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 10px;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+}
+
+.receipt-print hr {
+  border: 0;
+  border-top: 1px dashed #3E2723;
+  margin: 10px 0;
+}
+
+.receipt-print p { margin: 3px 0; }
+.receipt-print h3 { margin: 0; font-size: 16px; }
+
+.receipt-center { text-align: center; }
+.receipt-small { font-size: 11px; }
+.receipt-bold { font-weight: 700; font-size: 14px; }
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+
+.receipt-printbtn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  background: #E63946;
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* Only the receipt is printed */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible;
+  }
+  .receipt-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: none;
+  }
+}
