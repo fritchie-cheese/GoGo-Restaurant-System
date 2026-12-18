@@ -1,0 +1,19 @@
+.env
+kong/.env
+# Environment files and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+# Node.js dependencies
+node_modules/
+**/node_modules/
+# Logs and generated files
+npm-debug.log*
+*.log
+.DS_Store
+# Local backups
+*.bak
+*.backup
+*.before-*.bak
+server.backup.js

@@ -1,0 +1,35 @@
+
+_format_version: "3.0"
+
+services:
+  - name: auth-service
+    url: http://auth-service:3001
+    routes:
+      - name: auth-route
+        paths:
+          - /auth
+        strip_path: true
+
+  - name: order-service
+    url: http://order-service:3002
+    routes:
+      - name: orders-route
+        paths:
+          - /api/orders
+        strip_path: true
+
+  - name: menu-service
+    url: http://order-service:3002/menu
+    routes:
+      - name: menu-route
+        paths:
+          - /api/menu
+        strip_path: true
+
+  - name: kitchen-service
+    url: http://order-service:3002/kitchen
+    routes:
+      - name: kitchen-route
+        paths:
+          - /api/kitchen
+        strip_path: true
