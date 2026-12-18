@@ -2,35 +2,50 @@
 import { useState } from "react";
 import "./KitchenLogin.css";
 
-export default function KitchenLogin({ onLogin, loading = false, error = "" }) {
-  const [username, setUsername] = useState("");
+export default function KitchenLogin({
+  onLogin,
+  loading = false,
+  error = "",
+}) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!username.trim() || !password) {
+    if (!email.trim() || !password) {
       return;
     }
 
-    onLogin?.({ username: username.trim(), password });
+    onLogin?.({
+      email: email.trim(),
+      password,
+    });
   };
 
   return (
     <div className="kitchen-login">
-      <form className="kitchen-login-card" onSubmit={handleSubmit}>
-        <img src="/logo.png" alt="GoGo Logo" className="login-logo" />
+      <form
+        className="kitchen-login-card"
+        onSubmit={handleSubmit}
+      >
+        <img
+          src="/logo.png"
+          alt="GoGo Logo"
+          className="login-logo"
+        />
 
         <h1>Kitchen Staff Login</h1>
         <p>Sign in to access the Kitchen View.</p>
 
-        <label htmlFor="username">Username</label>
+        <label htmlFor="email">Email Address</label>
         <input
-          id="username"
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="Enter your username"
+          id="email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email address"
+          autoComplete="username"
           required
         />
 
@@ -41,10 +56,15 @@ export default function KitchenLogin({ onLogin, loading = false, error = "" }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter your password"
+          autoComplete="current-password"
           required
         />
 
-        {error && <p className="login-error">{error}</p>}
+        {error && (
+          <p className="login-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" disabled={loading}>
           {loading ? "Signing in..." : "LOGIN"}
