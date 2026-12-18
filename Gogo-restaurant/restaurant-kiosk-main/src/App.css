@@ -1600,3 +1600,372 @@ h1 {
   background: var(--gogo-green);
   color: #FFFFFF;
 }
+
+/* ===== LIVE ORDER STATUS BOARD ===== */
+
+.customer-order-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 18px 0 24px;
+  align-items: start;
+}
+
+.customer-order-column {
+  min-width: 0;
+  padding: 12px;
+  background: #fff9f0;
+  border: 1px solid #eadbc8;
+  border-radius: 14px;
+}
+
+.customer-order-column-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.customer-order-column-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.customer-order-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+  background: white;
+  border: 1px solid #eadbc8;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.customer-order-board-card strong {
+  color: #3e2723;
+  font-size: 15px;
+}
+
+.customer-order-board-card span,
+.customer-order-board-card small,
+.customer-order-column-empty {
+  color: #75665e;
+  font-size: 12px;
+}
+
+@media (max-width: 1000px) {
+  .customer-order-board {
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .customer-order-board {
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+  }
+}
+
+/* ===== FIX: FILL THE SCREEN WITH THE ORDER BOARD ===== */
+
+.customer-order-panel {
+  width: 100%;
+  min-height: calc(100vh - 85px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-order-compact-grid,
+.customer-order-board {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+
+.customer-order-compact-status,
+.customer-order-column {
+  min-width: 0;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.customer-order-compact-status {
+  justify-content: flex-start;
+}
+
+.customer-order-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.customer-order-column-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+@media (max-width: 700px) {
+  .customer-order-compact-grid,
+  .customer-order-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== MAKE CUSTOMER ORDER TV SMALLER ===== */
+
+.customer-order-panel {
+  min-height: 70vh;
+  max-height: 70vh;
+  padding: 12px;
+  margin: 12px auto;
+  max-width: 1200px;
+  box-sizing: border-box;
+}
+
+.customer-order-board,
+.customer-order-compact-grid {
+  gap: 8px;
+}
+
+.customer-order-column,
+.customer-order-compact-status {
+  padding: 9px;
+}
+
+.customer-order-column-list {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.customer-order-board-card {
+  padding: 9px;
+}
+
+.customer-order-board-card strong {
+  font-size: 13px;
+}
+/* MENU FOOD PHOTOS */
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cart-item-icon img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ===== GOGO MENU LAYOUT FIX ===== */
+
+/* Center the main kiosk content */
+.layout {
+  width: 100%;
+  max-width: 1450px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+
+.menu-section {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Reduce unnecessary spacing */
+.intro {
+  margin-bottom: 16px;
+}
+
+.categories {
+  margin: 14px 0 20px;
+  gap: 7px;
+}
+
+/* Evenly arrange menu cards */
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.food-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--gogo-beige);
+}
+
+/* Make food images visible without a green background */
+.food-image {
+  width: 100%;
+  height: 175px;
+  min-height: 175px;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--gogo-beige);
+  font-size: 48px;
+}
+
+.food-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+}
+
+/* Keep food details aligned */
+.food-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+
+.food-details h3 {
+  min-height: 42px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.food-category {
+  margin-bottom: 9px;
+}
+
+.price {
+  margin-top: auto;
+  margin-bottom: 10px;
+}
+
+/* Keep cart aligned with menu */
+.order-panel {
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  top: 16px;
+}
+
+/* Prevent the menu from overflowing */
+.menu-section,
+.food-card,
+.food-details {
+  min-width: 0;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .food-image {
+    height: 155px;
+    min-height: 155px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 760px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 18px;
+  }
+
+  .menu-section {
+    width: 100%;
+  }
+
+  .order-panel {
+    position: static;
+    order: -1;
+    width: 100%;
+  }
+
+  .food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .food-image {
+    height: 125px;
+    min-height: 125px;
+  }
+
+  .food-details {
+    padding: 9px;
+  }
+
+  .food-details h3 {
+    font-size: 12px;
+  }
+}
+/* Keep menu cards large and visible */
+.food-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.food-image {
+  height: 210px;
+  min-height: 210px;
+  padding: 10px;
+}
+
+.food-details {
+  padding: 15px;
+}
+
+.food-details h3 {
+  font-size: 15px;
+  min-height: 45px;
+}
+
+.order-panel {
+  padding: 20px;
+}
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .food-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .food-image {
+    height: 190px;
+    min-height: 190px;
+  }
+}
