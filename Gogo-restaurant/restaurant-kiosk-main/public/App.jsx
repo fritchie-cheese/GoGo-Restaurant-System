@@ -4,40 +4,187 @@ import "./App.css";
 
 const API_BASE_URL = "http://localhost:5000/api";
 
-
-
-
-
 const menu = [
-  { id: 1, name: "Chicken and Rice (1 Piece)", category: "Rice Meals", price: 110, drinkPrice: 130, image: "/menu-images/Chicken%20with%20rice%20_1%20piece.png" },
-  { id: 2, name: "Chicken and Rice (2 Pieces)", category: "Rice Meals", price: 140, drinkPrice: 170, image: "/menu-images/Chicken%20with%20rice%20_2%20piece.png" },
-  { id: 3, name: "Burger Steak and Rice", category: "Rice Meals", price: 99, drinkPrice: 110, image: "/menu-images/Burger%20steak%20with%20rice%20.png.png" },
-  { id: 4, name: "Chicken Fillet and Rice", category: "Rice Meals", price: 99, drinkPrice: 110, image: "/menu-images/Chicken%20fillet%20with%20rice.png.png" },
-  { id: 5, name: "4pcs Nuggets and Rice", category: "Rice Meals", price: 99, drinkPrice: 110, image: "/menu-images/4%20Piece%20nuggets%20with%20rice.png" },
-  { id: 6, name: "Sweet-Style Spaghetti", category: "Pasta & Noodles", price: 79, drinkPrice: 99, image: "/menu-images/Sweet%20style%20spaghetti.png.png" },
-  { id: 7, name: "Spaghetti with 1pc Chicken", category: "Pasta & Noodles", price: 120, drinkPrice: 149, image: "/menu-images/Spaghetti%20with%20chicken.png.png" },
-  { id: 8, name: "Carbonara", category: "Pasta & Noodles", price: 79, drinkPrice: 99, image: "/menu-images/Carbonara.png.png" },
-  { id: 9, name: "Wings (6pcs)", category: "Wings", price: 150, image: "/menu-images/6%20piece%20wings.png.png", flavors: true },
-  { id: 10, name: "Wings (9pcs)", category: "Wings", price: 210, image: "/menu-images/9%20piece%20wings.png.png", flavors: true },
-  { id: 11, name: "Wings (12pcs)", category: "Wings", price: 260, image: "/menu-images/12%20piece%20wings.png.png", flavors: true },
-  { id: 12, name: "Regular Fries", category: "Fries & Burgers", price: 50, drinkPrice: 70, image: "/menu-images/fries.png.png" },
-  { id: 13, name: "Large Fries", category: "Fries & Burgers", price: 80, drinkPrice: 105, image: "/menu-images/fries.png.png" },
-  { id: 14, name: "Double Cheeseburger", category: "Fries & Burgers", price: 160, drinkPrice: 190, image: "/menu-images/Double%20cheese%20burger.png.png" },
-  { id: 15, name: "Chicken Burger", category: "Fries & Burgers", price: 100, drinkPrice: 130, image: "/menu-images/Chicken%20burger.png.png" },
-  { id: 16, name: "Sundae (12oz)", category: "Desserts", price: 40, image: "/menu-images/Plain%20sundae.png.png" },
-  { id: 17, name: "Chocolate Sundae", category: "Desserts", price: 50, image: "/menu-images/Chocolate%20sundae.png.png" },
-  { id: 18, name: "Strawberry Sundae", category: "Desserts", price: 50, image: "/menu-images/Strawbery%20sundae.png.png" },
-  { id: 19, name: "Mango Sundae", category: "Desserts", price: 50, image: "/menu-images/Mango%20sundae.png.png" },
-  { id: 20, name: "Ice Cream Float (12oz)", category: "Desserts", price: 70, image: "/menu-images/ice%20cream%20float.png.png" },
-  { id: 21, name: "Waffle Ice Cream", category: "Desserts", price: 150, image: "/menu-images/Waffle%20ice%20cream.png.png" },
+  // RICE MEALS
+  {
+    id: 1,
+    name: "Chicken and Rice (1 Piece)",
+    category: "Rice Meals",
+    price: 110,
+    drinkPrice: 130,
+    image: "/menu-images/Chicken%20and%20rice%20with%20drinks.png",
+  },
+  {
+    id: 2,
+    name: "Chicken and Rice (2 Pieces)",
+    category: "Rice Meals",
+    price: 140,
+    drinkPrice: 170,
+    image: "/menu-images/Chicken%20with%20rice%20_2%20piece.png",
+  },
+  {
+    id: 3,
+    name: "Burger Steak and Rice",
+    category: "Rice Meals",
+    price: 99,
+    drinkPrice: 110,
+    image: "/menu-images/Burger%20steak%20with%20rice%20.png",
+  },
+  {
+    id: 4,
+    name: "Chicken Fillet and Rice",
+    category: "Rice Meals",
+    price: 99,
+    drinkPrice: 110,
+    image: "/menu-images/Chicken%20fillet%20with%20rice.png",
+  },
+  {
+    id: 5,
+    name: "4pcs Nuggets and Rice",
+    category: "Rice Meals",
+    price: 99,
+    drinkPrice: 110,
+    image: "/menu-images/4%20Piece%20nuggets%20with%20rice.png",
+  },
+
+  // PASTA & NOODLES
+  {
+    id: 6,
+    name: "Sweet-Style Spaghetti",
+    category: "Pasta & Noodles",
+    price: 79,
+    drinkPrice: 99,
+    image: "/menu-images/Sweet%20style%20spaghetti.png",
+  },
+  {
+    id: 7,
+    name: "Spaghetti with 1pc Chicken",
+    category: "Pasta & Noodles",
+    price: 120,
+    drinkPrice: 149,
+    image: "/menu-images/Spaghetti%20with%20chicken.png",
+  },
+  {
+    id: 8,
+    name: "Carbonara",
+    category: "Pasta & Noodles",
+    price: 79,
+    drinkPrice: 99,
+    image: "/menu-images/Carbonara.png",
+  },
+
+  // WINGS
+  {
+    id: 9,
+    name: "Wings (6pcs)",
+    category: "Wings",
+    price: 150,
+    image: "/menu-images/6%20piece%20wings.png",
+    flavors: true,
+  },
+  {
+    id: 10,
+    name: "Wings (9pcs)",
+    category: "Wings",
+    price: 210,
+    image: "/menu-images/9%20piece%20wings.png",
+    flavors: true,
+  },
+  {
+    id: 11,
+    name: "Wings (12pcs)",
+    category: "Wings",
+    price: 260,
+    image: "/menu-images/12%20piece%20wings.png",
+    flavors: true,
+  },
+
+  // FRIES & BURGERS
+  {
+    id: 12,
+    name: "Regular Fries",
+    category: "Fries & Burgers",
+    price: 50,
+    drinkPrice: 70,
+    image: "/menu-images/fries.png",
+  },
+  {
+    id: 13,
+    name: "Large Fries",
+    category: "Fries & Burgers",
+    price: 80,
+    drinkPrice: 105,
+    image: "/menu-images/fries.png",
+  },
+  {
+    id: 14,
+    name: "Double Cheeseburger",
+    category: "Fries & Burgers",
+    price: 160,
+    drinkPrice: 190,
+    image: "/menu-images/Double%20cheese%20burger.png",
+  },
+  {
+    id: 15,
+    name: "Chicken Burger",
+    category: "Fries & Burgers",
+    price: 100,
+    drinkPrice: 130,
+    image: "/menu-images/Chicken%20burger.png",
+  },
+
+  // DESSERTS
+  {
+    id: 16,
+    name: "Sundae (12oz)",
+    category: "Desserts",
+    price: 40,
+    image: "/menu-images/Plain%20sundae.png",
+  },
+  {
+    id: 17,
+    name: "Chocolate Sundae",
+    category: "Desserts",
+    price: 50,
+    image: "/menu-images/Chocolate%20sundae.png",
+  },
+  {
+    id: 18,
+    name: "Strawberry Sundae",
+    category: "Desserts",
+    price: 50,
+    image: "/menu-images/Strawbery%20sundae.png.png",
+  },
+  {
+    id: 19,
+    name: "Mango Sundae",
+    category: "Desserts",
+    price: 50,
+    image: "/menu-images/Mango%20sundae.png",
+  },
+  {
+    id: 20,
+    name: "Ice Cream Float (12oz)",
+    category: "Desserts",
+    price: 70,
+    image: "/menu-images/ice%20cream%20float.png",
+  },
+  {
+    id: 21,
+    name: "Waffle Ice Cream",
+    category: "Desserts",
+    price: 150,
+    image: "/menu-images/Waffle%20ice%20cream.png",
+  },
 ];
 
+// DRINKS
 const carbonated = ["Coke", "Coke Zero", "Sprite", "Royal", "Root Beer", "Pepsi"];
-
 const nonCarbonated = ["Iced Tea", "Pineapple Juice", "Lemonade"];
 
 const flavors = ["BBQ", "Buffalo", "Garlic Parmesan", "Honey Garlic", "Teriyaki"];
 
+// Exact image filenames from public/menu-images
 const drinkImages = {
   Coke: "/menu-images/Coke.png",
   "Coke Zero": "/menu-images/Coke%20zero.png",
@@ -207,6 +354,7 @@ function App() {
 
   const allItems = [...menu, ...soloDrinks];
 
+  // Automatically retrieve updated orders from the backend every 3 seconds.
   useEffect(() => {
     let active = true;
 
@@ -261,6 +409,7 @@ function App() {
       const selectedSize = item.sizes.find(
         (size) => size.label === options.size
       );
+
       unitPrice = selectedSize?.price ?? item.sizes[0].price;
     } else if (options.withDrink) {
       unitPrice = item.drinkPrice;
@@ -347,6 +496,7 @@ function App() {
     }
   }
 
+  // Send a new order to the backend.
   async function confirmOrder() {
     if (cart.length === 0) return;
 
@@ -383,6 +533,7 @@ function App() {
     }
   }
 
+  // Send kitchen status changes to the backend.
   async function updateOrderStatus(orderNumber, nextStatus) {
     try {
       const response = await fetch(
@@ -421,6 +572,7 @@ function App() {
     }
   }
 
+  // Send cash payment details and PAID status to the backend.
   async function recordCashPayment(order) {
     const cashReceived = Number(
       cashReceivedByOrder[order.orderNumber] || 0
@@ -430,7 +582,8 @@ function App() {
       return;
     }
 
-    const change = Math.round((cashReceived - order.total) * 100) / 100;
+    const change =
+      Math.round((cashReceived - order.total) * 100) / 100;
 
     try {
       const response = await fetch(
@@ -510,6 +663,7 @@ function App() {
               {order.createdAt} · {order.orderType}
             </small>
           </div>
+
           <span className={statusClass(order.status)}>{order.status}</span>
         </div>
 
@@ -537,14 +691,17 @@ function App() {
                 <span>Payment</span>
                 <strong>{order.paymentMethod || "Cash"}</strong>
               </div>
+
               <div>
                 <span>Cash received</span>
                 <strong>{peso(order.cashReceived)}</strong>
               </div>
+
               <div>
                 <span>Change</span>
                 <strong>{peso(order.change || 0)}</strong>
               </div>
+
               <small>Paid at: {order.paidAt || "—"}</small>
             </div>
           )}
@@ -556,6 +713,7 @@ function App() {
     );
   }
 
+  // Staff screens and Customer Order Status TV.
   if (screenMode !== "kiosk") {
     const pendingOrders = orders.filter(
       (order) => order.status === "PENDING"
@@ -583,12 +741,14 @@ function App() {
         title: "Please Pay at the Cashier",
         subtitle: "Orders awaiting payment appear here.",
       },
+
       cashier: {
         eyebrow: "CASHIER STATION",
         title: "Payment Queue",
         subtitle:
           "Accept payment at the counter, then mark the order as PAID.",
       },
+
       kitchen: {
         eyebrow: "KITCHEN DISPLAY",
         title: "Kitchen Order Queue",
@@ -610,6 +770,7 @@ function App() {
                 event.currentTarget.style.display = "none";
               }}
             />
+
             <span>
               <strong>GoGo</strong>
               <small>Good food. Good mood.</small>
@@ -623,18 +784,21 @@ function App() {
             >
               Payment TV
             </a>
+
             <a
               href="/?screen=cashier"
               className={screenMode === "cashier" ? "active" : ""}
             >
               Cashier
             </a>
+
             <a
               href="/?screen=kitchen"
               className={screenMode === "kitchen" ? "active" : ""}
             >
               Kitchen
             </a>
+
             <a href="/">Kiosk</a>
           </nav>
         </header>
@@ -644,6 +808,7 @@ function App() {
             <p className="eyebrow">{config.eyebrow}</p>
             <h1>{config.title}</h1>
             <p>{config.subtitle}</p>
+
             <small>
               Backend: {backendConnected ? "Connected" : "Not connected"}
             </small>
@@ -658,6 +823,7 @@ function App() {
                   <span>Awaiting payment</span>
                   <strong>{pendingOrders.length}</strong>
                 </div>
+
                 <div className="workflow-stat">
                   <span>Pay at the cashier</span>
                   <strong>₱</strong>
@@ -809,10 +975,12 @@ function App() {
                   <span>Paid · waiting</span>
                   <strong>{paidOrders.length}</strong>
                 </div>
+
                 <div className="workflow-stat">
                   <span>Preparing</span>
                   <strong>{preparingOrders.length}</strong>
                 </div>
+
                 <div className="workflow-stat">
                   <span>Ready for pickup</span>
                   <strong>{readyOrders.length}</strong>
@@ -931,6 +1099,7 @@ function App() {
     );
   }
 
+  // Customer kiosk screen.
   return (
     <div className="app">
       <header className="topbar">
@@ -948,6 +1117,7 @@ function App() {
               event.currentTarget.style.display = "none";
             }}
           />
+
           <span>
             <strong>GoGo</strong>
             <small>Good food. Good mood.</small>
@@ -1120,26 +1290,24 @@ function App() {
               <span>{visibleItems.length} items</span>
             </div>
 
-            
-<div className="food-grid">
-  {visibleItems.map((item) => (
-    <article className="food-card" key={item.id}>
-      <div className="food-image">
-        {typeof item.image === "string" &&
-        item.image.startsWith("/") ? (
-          <img
-            key={item.image}
-            src={`${item.image}?v=2`}
-            alt={item.name}
-            onError={(e) => {
-              console.error("Image failed to load:", item.image);
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        ) : (
-          item.image
-        )}
-      </div>
+            <div className="food-grid">
+              {visibleItems.map((item) => (
+                <article className="food-card" key={item.id}>
+                  <div className="food-image">
+                    {typeof item.image === "string" &&
+                    item.image.startsWith("/") ? (
+                      <img
+                        src={`${item.image}?v=4`}
+                        alt={item.name}
+                        onError={(event) => {
+                          console.error("Menu image failed to load:", item.image);
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      item.image
+                    )}
+                  </div>
 
                   <div className="food-details">
                     <h3>{item.name}</h3>
@@ -1181,6 +1349,7 @@ function App() {
                 <p className="eyebrow">YOUR SELECTION</p>
                 <h2>Your Order</h2>
               </div>
+
               <span className="order-count">{itemCount}</span>
             </div>
 
@@ -1197,7 +1366,13 @@ function App() {
                     <div className="cart-item-icon">
                       {typeof item.image === "string" &&
                       item.image.startsWith("/") ? (
-                        <img src={item.image} alt={item.name} />
+                        <img
+                          src={`${item.image}?v=4`}
+                          alt={item.name}
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
                       ) : (
                         item.image
                       )}
@@ -1214,6 +1389,7 @@ function App() {
                       )}
 
                       {item.flavor && <small>Flavor: {item.flavor}</small>}
+
                       {item.size && <small>{item.size}</small>}
 
                       <span>{peso(item.unitPrice * item.quantity)}</span>
@@ -1355,6 +1531,7 @@ function App() {
                         }
                         required
                       />
+
                       <span>{size.label}</span>
                       <strong>{peso(size.price)}</strong>
                     </label>
@@ -1378,6 +1555,7 @@ function App() {
                             !editingCartItem || !editingCartItem.withDrink
                           }
                         />
+
                         <span>Ala carte</span>
                         <strong>{peso(optionsFor.price)}</strong>
                       </label>
@@ -1389,6 +1567,7 @@ function App() {
                           value="withDrink"
                           defaultChecked={Boolean(editingCartItem?.withDrink)}
                         />
+
                         <span>With drink</span>
                         <strong>{peso(optionsFor.drinkPrice)} base</strong>
                       </label>
