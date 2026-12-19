@@ -7,7 +7,7 @@ const app = express();
 // CORS — Allow local frontend development
 app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin === "http://localhost:5173") {
+    if (["http://localhost:5173", "http://localhost:5174"].includes(origin)) {
         res.setHeader("Access-Control-Allow-Origin", origin);
         res.setHeader("Vary", "Origin");
         res.setHeader(
@@ -94,53 +94,79 @@ app.get("/health", (req, res) => {
     });
 });
 
-// MENU API — Public menu retrieval
+// MENU API - Public menu retrieval
 app.get("/menu", async (req, res) => {
     try {
-        const fields = [
-            "item_code",
-            "item_name",
-            "description",
-            "image",
-            "stock_uom"
-        ];
-
-        const params = new URLSearchParams({
-            fields: JSON.stringify(fields),
+        const itemParams = new URLSearchParams({
+            fields: JSON.stringify([
+                "item_code",
+                "item_name",
+                "description",
+                "image",
+                "stock_uom"
+            ]),
             filters: JSON.stringify([
                 ["Item", "disabled", "=", 0],
-                ["Item", "is_sales_item", "=", 1]
+                ["Item", "is_sales_item", "=", 1],
+                ["Item", "has_variants", "=", 0]
             ]),
             limit_page_length: "200",
             order_by: "item_name asc"
         });
-
-        const response = await fetch(
-            `${ERP_BASE_URL}/api/resource/Item?${params}`
-        );
-
-        const result = await readERPResponse(response);
-
-        if (!response.ok) {
+        const priceParams = new URLSearchParams({
+            fields: JSON.stringify([
+                "item_code",
+                "price_list_rate",
+                "currency"
+            ]),
+            filters: JSON.stringify([
+                ["Item Price", "price_list", "=", "Standard Selling"]
+            ]),
+            limit_page_length: "1000"
+        });
+        const [itemResponse, priceResponse] = await Promise.all([
+            fetch(`${ERP_BASE_URL}/api/resource/Item?${itemParams}`),
+            fetch(`${ERP_BASE_URL}/api/resource/Item Price?${priceParams}`)
+        ]);
+        const [itemResult, priceResult] = await Promise.all([
+            readERPResponse(itemResponse),
+            readERPResponse(priceResponse)
+        ]);
+        if (!itemResponse.ok || !priceResponse.ok) {
+            console.error("Menu or price retrieval failed.");
             return res.status(502).json({
-                error: "Could not retrieve menu from ERPNext."
+                error: "Could not retrieve menu and prices from ERPNext."
             });
         }
-
+        const prices = priceResult.data || [];
+        const priceMap = new Map(
+            prices.map(price => [price.item_code, price])
+        );
+        const allItems = itemResult.data || [];
+        const pricedItems = allItems
+            .filter(item => priceMap.has(item.item_code))
+            .map(item => {
+                const price = priceMap.get(item.item_code);
+                return {
+                    ...item,
+                    price: Number(price.price_list_rate),
+                    currency: price.currency
+                };
+            });
+        console.log(
+            `Menu loaded: ${pricedItems.length} priced items; ` +
+            `${allItems.length - pricedItems.length} items excluded without prices.`
+        );
         return res.status(200).json({
-            items: result.data || []
+            items: pricedItems
         });
-
     } catch (error) {
         console.error("Menu retrieval error:", error.message);
-
         return res.status(502).json({
             error: "ERPNext connection failed."
         });
     }
-});
-
-// ORDER API — Submit a customer order
+});// ORDER API — Submit a customer order
 // Public endpoint. Customer must already exist in ERPNext.
 app.post("/", async (req, res) => {
     try {
