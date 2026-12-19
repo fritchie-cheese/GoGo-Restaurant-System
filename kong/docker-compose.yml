@@ -1,22 +1,18 @@
-
 services:
   kong:
     image: kong:3.9
-    env_file:
-      - .env
     container_name: geek-resto-kong
     restart: unless-stopped
-    depends_on:
-      - erpnext-proxy
     environment:
       KONG_DATABASE: "off"
       KONG_DECLARATIVE_CONFIG: /etc/kong/kong.yml
-      KONG_PROXY_LISTEN: "0.0.0.0:8000"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_ADMIN_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+      KONG_ADMIN_ERROR_LOG: /dev/stderr
       KONG_ADMIN_LISTEN: "0.0.0.0:8001"
-      KONG_VAULT_ENV_PREFIX: "KONG_"
-      KONG_DNS_RESOLVER: "127.0.0.11"
     ports:
-      - "0.0.0.0:8000:8000"
+      - "8000:8000"
       - "127.0.0.1:8001:8001"
     volumes:
       - ./kong.yml:/etc/kong/kong.yml:ro
@@ -28,12 +24,11 @@ services:
     env_file:
       - .env
     environment:
-      ERP_BASE_URL: "https://tissue-should-eagle-recording.trycloudflare.com"
+      ERP_BASE_URL: "https://driven-adaptive-qld-annotation.trycloudflare.com"
     networks:
       default:
         aliases:
           - erpnext-proxy
-
 
   auth-service:
     build: ../auth-service
@@ -42,7 +37,7 @@ services:
     env_file:
       - ../auth-service/.env
     environment:
-      ERP_BASE_URL: "https://tissue-should-eagle-recording.trycloudflare.com"
+      ERP_BASE_URL: "https://driven-adaptive-qld-annotation.trycloudflare.com"
 
   order-service:
     build: ../order-service
@@ -50,6 +45,8 @@ services:
     restart: unless-stopped
     env_file:
       - ../auth-service/.env
+    environment:
+      ERP_BASE_URL: "http://erpnext-proxy:3000"
     networks:
       default:
         aliases:

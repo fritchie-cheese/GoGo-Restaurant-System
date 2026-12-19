@@ -257,42 +257,34 @@ app.get(
             ];
 
             const filters = [
-                ["Sales Order", "docstatus", "=", 1],
-                [
-                    "Sales Order",
-                    "custom_kitchen_status",
-                    "not in",
-                    ["COMPLETED", "CANCELLED"]
-                ]
+                ["Sales Order", "docstatus", "=", 1]
             ];
-
             const params = new URLSearchParams({
                 fields: JSON.stringify(fields),
                 filters: JSON.stringify(filters),
                 limit_page_length: "100",
                 order_by: "creation asc"
             });
-
             const response = await fetch(
                 `${ERP_BASE_URL}/api/resource/Sales Order?${params}`
             );
-
             const result = await readERPResponse(response);
-
             if (!response.ok) {
                 console.error(
                     "Kitchen queue retrieval failed:",
                     result.exception || result.message || response.status
                 );
-
                 return res.status(502).json({
                     error: "Could not retrieve kitchen queue from ERPNext."
                 });
             }
-
-            return res.status(200).json({
-                orders: result.data || []
+            const orders = (result.data || []).filter(order => {
+                const kitchenStatus = (
+                    order.custom_kitchen_status || ""
+                ).toUpperCase();
+                return !["COMPLETED", "CANCELLED"].includes(kitchenStatus);
             });
+            return res.status(200).json({ orders });
 
         } catch (error) {
             console.error("Kitchen queue error:", error.message);
@@ -536,6 +528,97 @@ app.get(
     }
 );
 
+// KITCHEN API — Update kitchen order status
+app.patch(
+    "/kitchen/orders/:orderId/status",
+    authenticate,
+    allowRoles("GoGo Kitchen Staff", "GoGo Admin"),
+    async (req, res) => {
+        try {
+            const { status } = req.body || {};
+            const newStatus = String(status || "").toUpperCase();
+            const transitions = {
+                PENDING: ["PREPARING"],
+                PREPARING: ["READY"],
+                READY: ["COMPLETED"],
+                COMPLETED: [],
+                CANCELLED: []
+            };
+            if (!Object.prototype.hasOwnProperty.call(transitions, newStatus)) {
+                return res.status(400).json({
+                    error: "Invalid kitchen status."
+                });
+            }
+            const orderId = encodeURIComponent(req.params.orderId);
+            const getResponse = await fetch(
+                `${ERP_BASE_URL}/api/resource/Sales Order/${orderId}`
+            );
+            const getResult = await readERPResponse(getResponse);
+            if (getResponse.status === 404) {
+                return res.status(404).json({
+                    error: "Order not found."
+                });
+            }
+            if (!getResponse.ok) {
+                return res.status(502).json({
+                    error: "Could not retrieve order from ERPNext."
+                });
+            }
+            const order = getResult.data;
+            if (order.docstatus !== 1) {
+                return res.status(409).json({
+                    error: "Only submitted orders can have their kitchen status updated."
+                });
+            }
+            const currentStatus = String(
+                order.custom_kitchen_status || "PENDING"
+            ).toUpperCase();
+            if (!transitions[currentStatus] ||
+                !transitions[currentStatus].includes(newStatus)) {
+                return res.status(409).json({
+                    error: "Invalid status transition.",
+                    current_status: currentStatus,
+                    requested_status: newStatus
+                });
+            }
+            const updateResponse = await fetch(
+                `${ERP_BASE_URL}/api/resource/Sales Order/${orderId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        custom_kitchen_status: newStatus
+                    })
+                }
+            );
+            const updateResult = await readERPResponse(updateResponse);
+            if (!updateResponse.ok) {
+                console.error(
+                    "Kitchen status update failed:",
+                    updateResult.exception ||
+                    updateResult.message ||
+                    updateResponse.status
+                );
+                return res.status(422).json({
+                    error: "Could not update kitchen status in ERPNext."
+                });
+            }
+            return res.status(200).json({
+                message: "Kitchen status updated successfully.",
+                order_id: order.name,
+                previous_status: currentStatus,
+                kitchen_status: newStatus
+            });
+        } catch (error) {
+            console.error("Kitchen status update error:", error.message);
+            return res.status(502).json({
+                error: "ERPNext connection failed."
+            });
+        }
+    }
+);
 app.listen(PORT, "0.0.0.0", () => {
     console.log(`Order service listening on port ${PORT}`);
 });

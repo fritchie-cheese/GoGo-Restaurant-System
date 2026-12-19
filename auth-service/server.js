@@ -80,16 +80,21 @@ app.post("/login", async (req, res) => {
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
+                    "Content-Type": "application/json"
                 },
-                body: new URLSearchParams({
-                    usr: email.trim(),
-                    pwd: password
+                body: JSON.stringify({
+                   usr: email.trim(),
+                   pwd: password
                 })
             }
         );
 
         if (!loginResponse.ok) {
+            console.error(
+                "ERPNext login rejected:",
+                loginResponse.status
+            );
+
             return res.status(401).json({
                 error: "Invalid email or password."
             });
