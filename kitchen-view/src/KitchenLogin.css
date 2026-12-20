@@ -1,0 +1,75 @@
+
+.kitchen-login {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FFF9F0;
+  padding: 20px;
+  font-family: "DM Sans", sans-serif;
+}
+
+.kitchen-login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  background: white;
+  border: 1px solid #F7E9D7;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.login-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  align-self: center;
+}
+
+.kitchen-login-card h1 {
+  text-align: center;
+  color: #3E2723;
+  font-size: 25px;
+  margin: 5px 0 0;
+}
+
+.kitchen-login-card p {
+  text-align: center;
+  color: #3E2723;
+  margin: 0 0 15px;
+}
+
+.kitchen-login-card label {
+  color: #3E2723;
+  font-weight: 600;
+}
+
+.kitchen-login-card input {
+  padding: 12px;
+  border: 1px solid #F7E9D7;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.kitchen-login-card button {
+  padding: 13px;
+  background: #2E7D32;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.kitchen-login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.kitchen-login-card .login-error {
+  color: #E63946;
+  font-size: 13px;
+}
