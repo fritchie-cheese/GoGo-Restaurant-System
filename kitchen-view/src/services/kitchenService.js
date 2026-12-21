@@ -46,7 +46,7 @@ export async function updateKitchenOrderStatus(token, orderId, status) {
   }
 
   const response = await fetch(
-    `${API_BASE_URL}/auth/orders/${encodeURIComponent(orderId)}/kitchen-status`,
+    `${API_BASE_URL}/api/kitchen/orders/${encodeURIComponent(orderId)}/status`
     {
       method: "PATCH",
       headers: {
