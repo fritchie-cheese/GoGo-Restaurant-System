@@ -23,7 +23,7 @@ function formatKitchenOrders(apiOrders) {
 
     return {
       id: order.name,
-      status: order.custom_kitchen_status,
+      status: (order.custom_kitchen_status || "PENDING").toUpperCase(),
       time: Number.isNaN(createdAt.getTime())
         ? order.creation
         : createdAt.toLocaleTimeString([], {
