@@ -24,7 +24,7 @@ services:
     env_file:
       - .env
     environment:
-      ERP_BASE_URL: "https://driven-adaptive-qld-annotation.trycloudflare.com"
+      ERP_BASE_URL: "https://arch-sherman-ron-flight.trycloudflare.com"
     networks:
       default:
         aliases:
@@ -37,7 +37,7 @@ services:
     env_file:
       - ../auth-service/.env
     environment:
-      ERP_BASE_URL: "https://driven-adaptive-qld-annotation.trycloudflare.com"
+      ERP_BASE_URL: "https://arch-sherman-ron-flight.trycloudflare.com"
 
   order-service:
     build: ../order-service
@@ -51,3 +51,5 @@ services:
       default:
         aliases:
           - order-service
+
+
