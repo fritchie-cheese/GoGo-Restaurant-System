@@ -1,0 +1,80 @@
+[
+  {
+    "items": [
+      {
+        "id": 2,
+        "name": "Chicken and Rice (2 Pieces)",
+        "category": "Rice Meals",
+        "price": 140,
+        "drinkPrice": 170,
+        "image": "/menu-images/Chicken%20with%20rice%20_2%20piece.png",
+        "cartId": "2-1797621020415-0.7793211217587277",
+        "unitPrice": 140,
+        "quantity": 1
+      }
+    ],
+    "total": 140,
+    "orderType": "Dine-in",
+    "orderNumber": "GOGO-973093",
+    "status": "COMPLETED",
+    "createdAt": "2026-12-18T19:26:13.093Z",
+    "updatedAt": "2026-12-18T19:43:05.734Z"
+  },
+  {
+    "items": [
+      {
+        "id": 1,
+        "name": "Chicken and Rice (1 Piece)",
+        "category": "Rice Meals",
+        "price": 110,
+        "drinkPrice": 130,
+        "image": "/menu-images/Chicken%20and%20rice%20with%20drinks.png",
+        "cartId": "1-1797622042774-0.8341115427544397",
+        "unitPrice": 110,
+        "quantity": 1
+      }
+    ],
+    "total": 110,
+    "orderType": "Dine-in",
+    "orderNumber": "GOGO-045103",
+    "status": "COMPLETED",
+    "createdAt": "2026-12-18T19:27:25.103Z",
+    "updatedAt": "2026-12-18T19:43:05.963Z"
+  },
+  {
+    "items": [
+      {
+        "id": 2,
+        "name": "Chicken and Rice (2 Pieces)",
+        "category": "Rice Meals",
+        "price": 140,
+        "drinkPrice": 170,
+        "image": "/menu-images/Chicken with rice _2 piece.png",
+        "cartId": "2-1797622943668-0.89817033000066",
+        "unitPrice": 140,
+        "quantity": 1
+      },
+      {
+        "id": 3,
+        "name": "Burger Steak and Rice",
+        "category": "Rice Meals",
+        "price": 99,
+        "drinkPrice": 110,
+        "image": "/menu-images/Burger steak with rice .png",
+        "cartId": "3-1797622946969-0.3809989535538294",
+        "unitPrice": 110,
+        "quantity": 1,
+        "withDrink": true,
+        "drinkType": "Carbonated",
+        "drinkName": "Coke",
+        "drinkSize": "Regular (12oz)"
+      }
+    ],
+    "total": 250,
+    "orderType": "Dine-in",
+    "orderNumber": "GOGO-949210",
+    "status": "COMPLETED",
+    "createdAt": "2026-12-18T19:42:29.210Z",
+    "updatedAt": "2026-12-18T19:43:06.901Z"
+  }
+]

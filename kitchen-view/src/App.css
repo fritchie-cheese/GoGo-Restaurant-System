@@ -65,39 +65,12 @@
   font-size: 12px;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
 .system-title {
   margin: 0;
   color: var(--brown);
   font-family: "Manrope", sans-serif;
   font-size: 18px;
   font-weight: 800;
-}
-
-.logout-button {
-  min-height: 38px;
-  padding: 9px 16px;
-  border: none;
-  border-radius: 8px;
-  background: var(--red);
-  color: white;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.logout-button:hover {
-  background: #C92F3B;
-}
-
-.logout-button:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 3px;
 }
 
 /* DASHBOARD */
@@ -130,10 +103,6 @@
   color: var(--brown);
   opacity: 0.7;
   font-size: 13px;
-}
-
-.staff-email {
-  font-size: 11px !important;
 }
 
 .active-orders {
@@ -366,12 +335,6 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 18px;
-  }
-
-  .header-actions {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
   }
 
   .dashboard-intro {
