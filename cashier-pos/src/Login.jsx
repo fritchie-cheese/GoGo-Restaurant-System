@@ -1,10 +1,11 @@
+
 import { useState } from "react";
-import { login } from "./api.js";
-import logo from "./assets/logo.png";
 import "./Login.css";
+import logo from "./assets/logo.png";
+import { login } from "./api.js";
 
 function Login({ onLogin }) {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,12 +13,20 @@ function Login({ onLogin }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true);
+
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
     try {
-      const session = await login(username.trim(), password);
+      setLoading(true);
+
+      const session = await login(email.trim(), password);
       onLogin(session);
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -25,31 +34,54 @@ function Login({ onLogin }) {
 
   return (
     <div className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-<img src={logo} alt="GoGo logo" className="login-logo-img" />
-        <h1>GoGo Cashier POS</h1>
-        <p>Sign in with your Cashier account</p>
+      <div className="login-card">
 
-        <label>Username</label>
-        <input
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          autoFocus
-        />
+        <div className="login-brand">
+          <img src={logo} alt="GoGo Restaurant Logo" />
+        </div>
 
-        <label>Password</label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <h2>Cashier Login</h2>
+        <p className="login-subtitle">
+          Sign in to access the Cashier Dashboard.
+        </p>
 
-        {error && <div className="login-error">{error}</div>}
+        <form onSubmit={handleSubmit}>
 
-        <button type="submit" disabled={loading || !username || !password}>
-          {loading ? "Signing in..." : "Sign in"}
-        </button>
-      </form>
+          <label>Email Address</label>
+          <input
+            type="text"
+            placeholder="Enter your email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <label>Password</label>
+          <input
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          {error && (
+            <p className="login-error">{error}</p>
+          )}
+
+          <button
+            type="submit"
+            className="login-button"
+            disabled={loading}
+          >
+            {loading ? "LOGGING IN..." : "LOGIN"}
+          </button>
+
+        </form>
+
+        <p className="login-footer">
+          GoGo Restaurant POS © 2026
+        </p>
+
+      </div>
     </div>
   );
 }

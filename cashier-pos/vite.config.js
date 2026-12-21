@@ -1,17 +1,22 @@
+
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+const TARGET = 'https://extras-due-mouth-bind.trycloudflare.com'
+
 export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': {
-        target: 'https://YOUR-ERPNEXT-SITE.com',
+      '/auth': {
+        target: TARGET,
         changeOrigin: true,
-        headers: {
-          Authorization: 'token API_KEY:API_SECRET',
-        },
+        secure: true,
+      },
+      '/api': {
+        target: TARGET,
+        changeOrigin: true,
+        secure: true,
       },
     },
   },

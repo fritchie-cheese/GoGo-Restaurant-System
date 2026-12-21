@@ -1,46 +1,18 @@
-// ===== FILL IN after Jamie replies =====
-export const DEMO_MODE = true; // true = no backend, login: cashier / 1234. Set to false when connected.
 
-const BASE_URL = "http://localhost:3000"; // CHANGE ME
-const CASHIER_ROLE = "Cashier";           // CHANGE ME (exact role name)
-const UPDATE_METHOD = "PATCH";            // CHANGE ME
+// ================= SETTINGS =================
+export const DEMO_MODE = false; // real backend only
 
-const ENDPOINTS = {
-  login: "/CHANGE_ME/login",
-  getOrders: "/CHANGE_ME/orders",
-  confirmCash: (id) => `/CHANGE_ME/orders/${id}/payment`,
-  getStock: "/CHANGE_ME/stock",
-};
+const BASE_URL = ""; // empty = go through the Vite proxy (see vite.config.js)
 
-// Login response -> session. Change the right-hand names to match Jamie's JSON.
-function toSession(data) {
-  return {
-    token: data.token,
-    name: (data.user && data.user.name) || "Cashier",
-    role: data.user && data.user.role,
-  };
-}
-
-// Backend order -> the shape your screen uses.
-function toOrder(raw) {
-  return {
-    id: raw.id,
-    customer: raw.customer,
-    items: (raw.items || []).map((i) => ({
-      name: i.name,
-      quantity: i.quantity,
-      price: i.price,
-    })),
-    status: raw.payment_status === "Paid" ? "Paid" : "Pending Payment",
-    method: raw.payment_method ? String(raw.payment_method).toLowerCase() : undefined, // "cash" | "gcash" | "card"
-    reference: raw.reference_no || undefined,
-    kitchenStatus: raw.kitchen_status || "",
-  };
-}
-// =======================================
+const LOGIN_PATH = "/auth/login";
+const ORDERS_PATH = "/api/orders";
+const PAYMENT_PATH = (id) => `/api/orders/${encodeURIComponent(id)}/confirm-payment`;
+const STOCK_PATH = "/api/stock"; // still a guess; stock is optional
+// ============================================
 
 const SESSION_KEY = "gogo-session";
 
+// ---------- Session ----------
 export function getSession() {
   try {
     const s = sessionStorage.getItem(SESSION_KEY);
@@ -51,85 +23,277 @@ export function getSession() {
 }
 
 function saveSession(s) {
-  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  } catch {
+    // ignore
+  }
 }
 
 export function logout() {
-  try { sessionStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+function decodeJwt(token) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(payload));
+  } catch {
+    return {};
+  }
+}
+
+function isCashier(role) {
+  if (!role) return true;
+  const list = Array.isArray(role) ? role : [role];
+  return list.some((r) =>
+    String((r && r.role) || r).toLowerCase().includes("cashier")
+  );
 }
 
 function authHeaders() {
   const s = getSession();
   return {
     "Content-Type": "application/json",
-    ...(s && s.token ? { Authorization: `Bearer ${s.token}` } : {}),
+    Accept: "application/json",
+    ...(s && s.token && s.token !== "cookie"
+      ? { Authorization: `Bearer ${s.token}` }
+      : {}),
   };
 }
 
+// ---------- Generic request ----------
 async function request(path, options = {}) {
-  const res = await fetch(BASE_URL + path, { ...options, headers: authHeaders() });
+  const res = await fetch(BASE_URL + path, {
+    ...options,
+    headers: {
+      ...authHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+
   if (!res.ok) {
-    const err = new Error("Server error " + res.status);
+    let detail = "";
+    try {
+      const data = await res.json();
+      detail = data.message || data.error || data.detail || "";
+      if (typeof detail !== "string") detail = JSON.stringify(detail);
+    } catch {
+      // response was not JSON
+    }
+
+    const err = new Error(
+      `Server error ${res.status}${detail ? ": " + detail : ""}`
+    );
     err.status = res.status;
     throw err;
   }
+
   return res.json().catch(() => ({}));
 }
 
-export async function login(username, password) {
-  if (DEMO_MODE) {
-    if (username === "cashier" && password === "1234") {
-      const s = { token: "demo", name: "Demo Cashier", role: CASHIER_ROLE };
-      saveSession(s);
-      return s;
-    }
-    throw new Error("Wrong username or password. (Demo: cashier / 1234)");
-  }
+// ---------- LOGIN ----------
+export async function login(email, password) {
+  let res;
 
-  let data;
   try {
-    data = await request(ENDPOINTS.login, {
+    res = await fetch(BASE_URL + LOGIN_PATH, {
       method: "POST",
-      body: JSON.stringify({ username, password }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ email, password }),
     });
-  } catch (e) {
+  } catch {
     throw new Error(
-      e.status === 401 || e.status === 403
-        ? "Wrong username or password."
-        : "Cannot reach the server."
+      "Cannot reach the server. Check the tunnel address in vite.config.js and restart."
     );
   }
-  const s = toSession(data);
-  if (!s.token) throw new Error("Login failed.");
-  if (s.role !== CASHIER_ROLE) throw new Error("This account is not a Cashier account.");
-  saveSession(s);
-  return s;
+
+  let data = {};
+
+  try {
+    data = await res.json();
+  } catch {
+    // not JSON
+  }
+
+  if (res.status === 530 || res.status === 502 || res.status === 503) {
+    throw new Error(
+      `Server is offline (status ${res.status}). Ask Jamie to restart the tunnel.`
+    );
+  }
+
+  if (res.status === 404) {
+    throw new Error("Login address not found (404). Check vite.config.js has /auth.");
+  }
+
+  const token =
+    data.token ||
+    data.access_token ||
+    data.jwt ||
+    (data.data && (data.data.token || data.data.access_token));
+
+  if (!res.ok || !token) {
+    const msg = data.message || data.error || data.detail || "";
+    throw new Error(
+      `Login rejected (${res.status}). ${typeof msg === "string" ? msg : ""}`.trim()
+    );
+  }
+
+  const claims = decodeJwt(token);
+
+  const role =
+    (data.user && (data.user.role || data.user.roles)) ||
+    data.role ||
+    data.roles ||
+    claims.role ||
+    claims.roles;
+
+  if (!isCashier(role)) {
+    throw new Error("This account is not a Cashier account.");
+  }
+
+  const session = {
+    token,
+    role,
+    name:
+      (data.user && (data.user.name || data.user.full_name)) ||
+      data.full_name ||
+      claims.name ||
+      email,
+  };
+
+  saveSession(session);
+  return session;
+}
+
+// ---------- ORDERS ----------
+function num(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+const PAID_STATUSES = [
+  "paid",
+  "to deliver and bill",
+  "to bill",
+  "to deliver",
+  "completed",
+];
+
+function toOrder(raw) {
+  const rawItems = raw.items || raw.order_items || raw.line_items || [];
+
+  const items = rawItems.map((i) => {
+    const qty = num(i.qty ?? i.quantity ?? 1) || 1;
+
+    const price =
+      i.rate ??
+      i.price ??
+      i.unit_price ??
+      i.basic_rate ??
+      (i.amount !== undefined ? num(i.amount) / qty : 0);
+
+    return {
+      name: i.item_name || i.name || i.item_code,
+      quantity: qty,
+      price: num(price),
+    };
+  });
+
+  const grandTotal = num(
+    raw.grand_total ??
+      raw.rounded_total ??
+      raw.total ??
+      raw.total_amount ??
+      raw.net_total ??
+      raw.base_grand_total
+  );
+
+  const paid =
+    raw.payment_status === "Paid" ||
+    raw.custom_payment_status === "Paid" ||
+    Number(raw.docstatus) === 1 ||
+    PAID_STATUSES.includes(String(raw.status || "").toLowerCase());
+
+  const methodRaw = raw.payment_method || raw.mode_of_payment;
+
+  return {
+    id: raw.name || raw.id || raw.order_id,
+
+    // NEW: Preserve the order creation date from the backend.
+    createdAt:
+      raw.creation ||
+      raw.created_at ||
+      raw.createdAt ||
+      raw.transaction_date ||
+      null,
+
+    customer: raw.customer_name || raw.customer || "Customer",
+    items,
+    grandTotal,
+    status: paid ? "Paid" : "Pending Payment",
+    method: methodRaw ? String(methodRaw).toLowerCase() : undefined,
+    reference: raw.reference_no || undefined,
+    kitchenStatus: raw.kitchen_status || raw.custom_kitchen_status || "",
+  };
 }
 
 export async function fetchOrders() {
-  const data = await request(ENDPOINTS.getOrders);
-  const list = Array.isArray(data) ? data : data.data || data.orders || [];
+  const data = await request(ORDERS_PATH);
+
+  const list = Array.isArray(data)
+    ? data
+    : data.orders || data.data || data.items || [];
+
   return list.map(toOrder);
 }
 
-// Cash only. Online payments are confirmed by the backend, not by the cashier.
-export async function sendPayment(orderId, payment) {
-  return request(ENDPOINTS.confirmCash(orderId), {
-    method: UPDATE_METHOD,
-    body: JSON.stringify({
-      payment_status: "Paid",
-      payment_method: "cash",
-      amount_paid: payment.cash,
-      change: payment.change,
-    }),
+// ---------- PAYMENT ----------
+export async function sendPayment(orderId) {
+  return request(PAYMENT_PATH(orderId), {
+    method: "POST",
+    body: JSON.stringify({}),
   });
 }
 
+// ---------- STOCK ----------
 export async function fetchStock() {
-  if (DEMO_MODE) return {};
-  const data = await request(ENDPOINTS.getStock);
-  const list = Array.isArray(data) ? data : data.data || data.stock || [];
-  const map = {};
-  list.forEach((r) => { map[r.name] = r.quantity; }); // CHANGE ME to Jamie's field names
-  return map;
+  try {
+    const data = await request(STOCK_PATH);
+
+    const list = Array.isArray(data)
+      ? data
+      : data.stock || data.data || data.items || [];
+
+    const map = {};
+
+    list.forEach((r) => {
+      map[r.item_name || r.name || r.item_code] =
+        r.actual_qty ?? r.quantity ?? r.qty;
+    });
+
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+// ---------- MENU ----------
+export async function fetchMenu() {
+  const res = await fetch("/api/menu");
+
+  if (!res.ok) {
+    throw new Error("Menu error " + res.status);
+  }
+
+  const data = await res.json();
+
+  return Array.isArray(data) ? data : data.items || [];
 }

@@ -3,7 +3,7 @@ import Login from "./Login.jsx";
 import { getSession, logout } from "./api.js";
 
 function AuthGate({ children }) {
-  const [session, setSession] = useState(getSession());
+  const [session, setSession] = useState(() => getSession());
 
   function handleLogout() {
     logout();

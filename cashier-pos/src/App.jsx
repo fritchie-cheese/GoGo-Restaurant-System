@@ -43,10 +43,10 @@ const initialOrders = [
 ];
 
 function getTotal(order) {
-  const subtotal = order.items.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const subtotal =
+    order.items.reduce((total, item) => total + item.price * item.quantity, 0) ||
+    order.grandTotal ||
+    0;
   const discount = order.discount || 0;
   return Math.round(subtotal * (1 - discount) * 100) / 100;
 }
@@ -56,7 +56,24 @@ function statusClass(status) {
   if (status === "Completed") return "status status-completed";
   return "status status-pending";
 }
+function getCompletedIds() {
+  try {
+    return JSON.parse(localStorage.getItem("gogo-completed") || "[]");
+  } catch {
+    return [];
+  }
+}
 
+function saveCompletedId(id) {
+  try {
+    const ids = getCompletedIds();
+    if (!ids.includes(id)) {
+      localStorage.setItem("gogo-completed", JSON.stringify([...ids, id]));
+    }
+  } catch {
+    // ignore saving errors
+  }
+}
 function App({ session, onLogout }) {
   const [orders, setOrders] = useState(() => {
     if (USE_BACKEND) return [];
@@ -72,7 +89,6 @@ function App({ session, onLogout }) {
   const [page, setPage] = useState("dashboard");
   const [stock, setStock] = useState({});
 
-  // Save orders in the browser (demo mode only)
   useEffect(() => {
     if (USE_BACKEND) return;
     try {
@@ -82,7 +98,6 @@ function App({ session, onLogout }) {
     }
   }, [orders]);
 
-  // Load real orders + stock from the backend every 5 seconds
   useEffect(() => {
     if (!USE_BACKEND) return;
     let stop = false;
@@ -95,12 +110,15 @@ function App({ session, onLogout }) {
           server.map((o) => {
             const merged = { ...o };
             const old = prev.find((p) => p.id === o.id);
-            if (old) {
+           if (old) {
               ["cash", "change", "method", "reference", "paidAt", "discount"].forEach(
                 (k) => {
                   if (merged[k] === undefined) merged[k] = old[k];
                 }
               );
+            }
+            if (getCompletedIds().includes(merged.id) && merged.status === "Paid") {
+              merged.status = "Completed";
             }
             return merged;
           })
@@ -122,7 +140,7 @@ function App({ session, onLogout }) {
       stop = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [onLogout]);
 
   const selectedOrder = orders.find((order) => order.id === selectedId);
 
@@ -136,14 +154,13 @@ function App({ session, onLogout }) {
 
   const paidCount = orders.filter((order) => order.status === "Paid").length;
 
-  // Cash payment only. GCash / card are confirmed by the backend.
-  async function payOrder(orderId, cash) {
+   async function payOrder(orderId, cash) {
     const order = orders.find((o) => o.id === orderId);
     const change = cash - getTotal(order);
 
     if (USE_BACKEND) {
       try {
-        await sendPayment(orderId, { cash, change });
+        await sendPayment(orderId);
       } catch (e) {
         if (e.status === 401 || e.status === 403) {
           onLogout();
@@ -170,7 +187,8 @@ function App({ session, onLogout }) {
     );
   }
 
-  function completeOrder() {
+   function completeOrder() {
+    saveCompletedId(selectedId);
     setOrders((currentOrders) =>
       currentOrders.map((order) =>
         order.id === selectedId ? { ...order, status: "Completed" } : order
@@ -211,7 +229,7 @@ function App({ session, onLogout }) {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-      <img src={logo} alt="GoGo logo" className="brand-logo" />
+          <img src={logo} alt="GoGo logo" className="brand-logo" />
           <div>
             <h2>GoGo</h2>
             <p>Restaurant System</p>
@@ -244,9 +262,11 @@ function App({ session, onLogout }) {
             ↺ Reset Orders
           </button>
         )}
+       
         <button className="logout-button" onClick={onLogout}>
-          ⎋ Log out
+          🚪 Log out
         </button>
+
 
         <div className="sidebar-bottom">
           <div className="user-avatar">C</div>
@@ -281,7 +301,20 @@ function App({ session, onLogout }) {
                   transactions in one place.
                 </p>
               </div>
-              <div className="welcome-icon">▣</div>
+              <div className="welcome-icon" aria-hidden="true">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M3 11h18a9 9 0 0 1-9 9 9 9 0 0 1-9-9Z"
+                    fill="#FFF8EB"
+                  />
+                  <path
+                    d="M7 7c0-1.5 2-1.5 2-3M12 7c0-1.5 2-1.5 2-3M17 7c0-1.5 2-1.5 2-3"
+                    stroke="#FFE8B8"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
             </section>
 
             <section className="stats-grid">
