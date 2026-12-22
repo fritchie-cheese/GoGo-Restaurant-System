@@ -1,46 +1,45 @@
 
-// ================= SETTINGS =================
-export const DEMO_MODE = false; // real backend only
+export const DEMO_MODE = false;
 
-const BASE_URL = ""; // empty = go through the Vite proxy (see vite.config.js)
+const BASE_URL = "";
 
 const LOGIN_PATH = "/auth/login";
 const ORDERS_PATH = "/api/orders";
-const PAYMENT_PATH = (id) => `/api/orders/${encodeURIComponent(id)}/confirm-payment`;
-const STOCK_PATH = "/api/stock"; // still a guess; stock is optional
-// ============================================
+const PAYMENT_PATH = (id) =>
+  `/api/orders/${encodeURIComponent(id)}/confirm-payment`;
+const STOCK_PATH = "/api/stock";
 
 const SESSION_KEY = "gogo-session";
 
-// ---------- Session ----------
+// ---------- SESSION ----------
 export function getSession() {
   try {
-    const s = sessionStorage.getItem(SESSION_KEY);
-    return s ? JSON.parse(s) : null;
+    const session = sessionStorage.getItem(SESSION_KEY);
+    return session ? JSON.parse(session) : null;
   } catch {
     return null;
   }
 }
 
-function saveSession(s) {
+function saveSession(session) {
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
-  } catch {
-    // ignore
-  }
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {}
 }
 
 export function logout() {
   try {
     sessionStorage.removeItem(SESSION_KEY);
-  } catch {
-    // ignore
-  }
+  } catch {}
 }
 
+// ---------- JWT ----------
 function decodeJwt(token) {
   try {
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = token.split(".")[1]
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
     return JSON.parse(atob(payload));
   } catch {
     return {};
@@ -49,59 +48,74 @@ function decodeJwt(token) {
 
 function isCashier(role) {
   if (!role) return true;
-  const list = Array.isArray(role) ? role : [role];
-  return list.some((r) =>
-    String((r && r.role) || r).toLowerCase().includes("cashier")
+
+  const roles = Array.isArray(role) ? role : [role];
+
+  return roles.some((r) =>
+    String((r && r.role) || r)
+      .toLowerCase()
+      .includes("cashier")
   );
 }
 
+// ---------- HEADERS ----------
 function authHeaders() {
-  const s = getSession();
+  const session = getSession();
+
   return {
     "Content-Type": "application/json",
     Accept: "application/json",
-    ...(s && s.token && s.token !== "cookie"
-      ? { Authorization: `Bearer ${s.token}` }
+    ...(session?.token && session.token !== "cookie"
+      ? { Authorization: `Bearer ${session.token}` }
       : {}),
   };
 }
 
-// ---------- Generic request ----------
+// ---------- REQUEST ----------
 async function request(path, options = {}) {
-  const res = await fetch(BASE_URL + path, {
-    ...options,
-    headers: {
-      ...authHeaders(),
-      ...(options.headers || {}),
-    },
-  });
+  let response;
 
-  if (!res.ok) {
-    let detail = "";
-    try {
-      const data = await res.json();
-      detail = data.message || data.error || data.detail || "";
-      if (typeof detail !== "string") detail = JSON.stringify(detail);
-    } catch {
-      // response was not JSON
-    }
-
-    const err = new Error(
-      `Server error ${res.status}${detail ? ": " + detail : ""}`
+  try {
+    response = await fetch(BASE_URL + path, {
+      ...options,
+      headers: {
+        ...authHeaders(),
+        ...(options.headers || {}),
+      },
+    });
+  } catch {
+    throw new Error(
+      "Cannot reach the backend. Check the Cloudflare tunnel and Vite proxy."
     );
-    err.status = res.status;
-    throw err;
   }
 
-  return res.json().catch(() => ({}));
+  if (!response.ok) {
+    let detail = "";
+
+    try {
+      const data = await response.json();
+      detail = data.message || data.error || data.detail || "";
+    } catch {}
+
+    const error = new Error(
+      `Server error ${response.status}${
+        detail ? ": " + detail : ""
+      }`
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return response.json().catch(() => ({}));
 }
 
 // ---------- LOGIN ----------
 export async function login(email, password) {
-  let res;
+  let response;
 
   try {
-    res = await fetch(BASE_URL + LOGIN_PATH, {
+    response = await fetch(BASE_URL + LOGIN_PATH, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -111,45 +125,40 @@ export async function login(email, password) {
     });
   } catch {
     throw new Error(
-      "Cannot reach the server. Check the tunnel address in vite.config.js and restart."
+      "Cannot reach the server. Check the Cloudflare tunnel and Vite proxy."
     );
   }
 
   let data = {};
 
   try {
-    data = await res.json();
-  } catch {
-    // not JSON
-  }
+    data = await response.json();
+  } catch {}
 
-  if (res.status === 530 || res.status === 502 || res.status === 503) {
+  if (!response.ok) {
     throw new Error(
-      `Server is offline (status ${res.status}). Ask Jamie to restart the tunnel.`
+      `Login rejected (${response.status}). ${
+        data.message || data.error || ""
+      }`
     );
-  }
-
-  if (res.status === 404) {
-    throw new Error("Login address not found (404). Check vite.config.js has /auth.");
   }
 
   const token =
     data.token ||
     data.access_token ||
     data.jwt ||
-    (data.data && (data.data.token || data.data.access_token));
+    data.data?.token ||
+    data.data?.access_token;
 
-  if (!res.ok || !token) {
-    const msg = data.message || data.error || data.detail || "";
-    throw new Error(
-      `Login rejected (${res.status}). ${typeof msg === "string" ? msg : ""}`.trim()
-    );
+  if (!token) {
+    throw new Error("Login response did not contain an access token.");
   }
 
   const claims = decodeJwt(token);
 
   const role =
-    (data.user && (data.user.role || data.user.roles)) ||
+    data.user?.role ||
+    data.user?.roles ||
     data.role ||
     data.roles ||
     claims.role ||
@@ -163,7 +172,8 @@ export async function login(email, password) {
     token,
     role,
     name:
-      (data.user && (data.user.name || data.user.full_name)) ||
+      data.user?.name ||
+      data.user?.full_name ||
       data.full_name ||
       claims.name ||
       email,
@@ -173,61 +183,92 @@ export async function login(email, password) {
   return session;
 }
 
-// ---------- ORDERS ----------
-function num(v) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : 0;
+// ---------- HELPERS ----------
+function num(value) {
+  const result = Number(value);
+  return Number.isFinite(result) ? result : 0;
 }
 
-const PAID_STATUSES = [
-  "paid",
-  "to deliver and bill",
-  "to bill",
-  "to deliver",
-  "completed",
-];
+// ---------- ORDER ITEMS ----------
+function getOrderItems(raw) {
+  let items =
+    raw.items ??
+    raw.order_items ??
+    raw.line_items ??
+    [];
 
-function toOrder(raw) {
-  const rawItems = raw.items || raw.order_items || raw.line_items || [];
+  if (typeof items === "string") {
+    try {
+      items = JSON.parse(items);
+    } catch {
+      items = [];
+    }
+  }
 
-  const items = rawItems.map((i) => {
-    const qty = num(i.qty ?? i.quantity ?? 1) || 1;
+  if (!Array.isArray(items)) return [];
 
-    const price =
-      i.rate ??
-      i.price ??
-      i.unit_price ??
-      i.basic_rate ??
-      (i.amount !== undefined ? num(i.amount) / qty : 0);
+  return items.map((item) => {
+    const quantity =
+      num(item.qty ?? item.quantity ?? 1) || 1;
+
+    const price = num(
+      item.rate ??
+      item.price ??
+      item.unit_price ??
+      item.basic_rate ??
+      (item.amount !== undefined
+        ? num(item.amount) / quantity
+        : 0)
+    );
 
     return {
-      name: i.item_name || i.name || i.item_code,
-      quantity: qty,
-      price: num(price),
+      name:
+        item.item_name ||
+        item.name ||
+        item.item_code ||
+        "Unnamed Item",
+
+      quantity,
+      price,
+      amount: num(item.amount) || price * quantity,
     };
   });
+}
+
+// ---------- ORDER MAPPING ----------
+function toOrder(raw) {
+  if (!raw || typeof raw !== "object") return null;
+
+  const items = getOrderItems(raw);
 
   const grandTotal = num(
     raw.grand_total ??
-      raw.rounded_total ??
-      raw.total ??
-      raw.total_amount ??
-      raw.net_total ??
-      raw.base_grand_total
+    raw.rounded_total ??
+    raw.total ??
+    raw.total_amount ??
+    raw.net_total ??
+    raw.base_grand_total
   );
 
-  const paid =
-    raw.payment_status === "Paid" ||
-    raw.custom_payment_status === "Paid" ||
-    Number(raw.docstatus) === 1 ||
-    PAID_STATUSES.includes(String(raw.status || "").toLowerCase());
+  const paidStatuses = [
+    "paid",
+    "to deliver and bill",
+    "to bill",
+    "to deliver",
+    "completed",
+  ];
 
-  const methodRaw = raw.payment_method || raw.mode_of_payment;
+  const status = String(raw.status || "").toLowerCase();
+
+  const paid =
+    String(raw.payment_status || "").toLowerCase() === "paid" ||
+    String(raw.custom_payment_status || "").toLowerCase() === "paid" ||
+    Number(raw.docstatus) === 1 ||
+    paidStatuses.includes(status);
 
   return {
     id: raw.name || raw.id || raw.order_id,
 
-    // NEW: Preserve the order creation date from the backend.
     createdAt:
       raw.creation ||
       raw.created_at ||
@@ -235,24 +276,58 @@ function toOrder(raw) {
       raw.transaction_date ||
       null,
 
-    customer: raw.customer_name || raw.customer || "Customer",
+    customer:
+      raw.customer_name ||
+      raw.customer ||
+      "Customer",
+
     items,
     grandTotal,
+
     status: paid ? "Paid" : "Pending Payment",
-    method: methodRaw ? String(methodRaw).toLowerCase() : undefined,
+
+    method:
+      raw.payment_method || raw.mode_of_payment,
+
     reference: raw.reference_no || undefined,
-    kitchenStatus: raw.kitchen_status || raw.custom_kitchen_status || "",
+
+    kitchenStatus:
+      raw.kitchen_status ||
+      raw.custom_kitchen_status ||
+      "",
   };
 }
 
+// ---------- EXTRACT ORDER LIST ----------
+function extractOrders(data) {
+  if (Array.isArray(data)) return data;
+
+  if (!data || typeof data !== "object") return [];
+
+  for (const key of ["orders", "data", "results"]) {
+    if (Array.isArray(data[key])) {
+      return data[key];
+    }
+
+    if (
+      data[key] &&
+      typeof data[key] === "object"
+    ) {
+      const result = extractOrders(data[key]);
+      if (result.length) return result;
+    }
+  }
+
+  return [];
+}
+
+// ---------- ORDERS ----------
 export async function fetchOrders() {
   const data = await request(ORDERS_PATH);
 
-  const list = Array.isArray(data)
-    ? data
-    : data.orders || data.data || data.items || [];
-
-  return list.map(toOrder);
+  return extractOrders(data)
+    .map(toOrder)
+    .filter((order) => order && order.id);
 }
 
 // ---------- PAYMENT ----------
@@ -272,14 +347,26 @@ export async function fetchStock() {
       ? data
       : data.stock || data.data || data.items || [];
 
-    const map = {};
+    const stockMap = {};
 
-    list.forEach((r) => {
-      map[r.item_name || r.name || r.item_code] =
-        r.actual_qty ?? r.quantity ?? r.qty;
+    if (!Array.isArray(list)) return {};
+
+    list.forEach((item) => {
+      const name =
+        item.item_name ||
+        item.name ||
+        item.item_code;
+
+      if (name) {
+        stockMap[name] =
+          item.actual_qty ??
+          item.quantity ??
+          item.qty ??
+          0;
+      }
     });
 
-    return map;
+    return stockMap;
   } catch {
     return {};
   }
@@ -287,13 +374,9 @@ export async function fetchStock() {
 
 // ---------- MENU ----------
 export async function fetchMenu() {
-  const res = await fetch("/api/menu");
+  const data = await request("/api/menu");
 
-  if (!res.ok) {
-    throw new Error("Menu error " + res.status);
-  }
-
-  const data = await res.json();
-
-  return Array.isArray(data) ? data : data.items || [];
+  return Array.isArray(data)
+    ? data
+    : data.items || data.data || [];
 }
