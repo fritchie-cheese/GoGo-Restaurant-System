@@ -490,7 +490,8 @@ app.get(
                 "grand_total",
                 "status",
                 "docstatus",
-                "custom_kitchen_status"
+                "custom_kitchen_status",
+                "items"
             ];
 
             const params = new URLSearchParams({
