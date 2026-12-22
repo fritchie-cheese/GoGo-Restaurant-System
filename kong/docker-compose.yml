@@ -25,7 +25,7 @@ services:
     env_file:
       - .env
     environment:
-      ERP_BASE_URL: "https://elizabeth-whats-routers-sean.trycloudflare.com"
+      ERP_BASE_URL: "https://adam-swap-bob-hydraulic.trycloudflare.com"
     networks:
       default:
         aliases:
@@ -38,7 +38,7 @@ services:
     env_file:
       - ../auth-service/.env
     environment:
-      ERP_BASE_URL: "https://elizabeth-whats-routers-sean.trycloudflare.com"
+      ERP_BASE_URL: "https://adam-swap-bob-hydraulic.trycloudflare.com"
 
   order-service:
     build: ../order-service
